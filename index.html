@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>도서출판본부 월간계획표</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: 일~토 달력을 부드러운 카드 격자로 구성한다. 날짜마다 둥근 카드, 도서는 조판자 색의 알약 카드로 쌓인다.
@@ -145,7 +146,51 @@ button { cursor: pointer; }
 .top::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 42% 78% at 50% 50%, color-mix(in srgb, var(--surface) 82%, transparent), transparent 100%); }
 @media (prefers-color-scheme: dark) { .top .art { opacity: .3; } }
 @media print { .top { background: none; border: 0; box-shadow: none; } .top .art, .top::after { display: none; } }
-h1 { margin: 0; font-size: clamp(24px, 4.6vw, 34px); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { margin: 0; font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: clamp(26px, 5vw, 40px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.15; text-wrap: balance; background: linear-gradient(100deg, #1d1f26 0%, #3a3590 55%, #5a54d6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media (prefers-color-scheme: dark) { h1 { background: linear-gradient(100deg, #ffffff 0%, #c9c6ff 100%); -webkit-background-clip: text; background-clip: text; } }
+.backhub { position: absolute; left: 14px; top: 14px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .85); border: 1px solid var(--hair); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; backdrop-filter: blur(6px); transition: transform .2s, box-shadow .2s; }
+.backhub:hover { transform: translateX(-2px); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .3); }
+@media (prefers-color-scheme: dark) { .backhub { background: rgba(30, 30, 40, .8); } }
+@media print { .backhub { display: none; } }
+@media (max-width: 760px) { .backhub { position: static; align-self: flex-start; margin-bottom: 4px; } }
+/* ===== 메인(허브) 2분할 ===== */
+body[data-screen="hub"] .wrap, body[data-screen="sales"] .wrap { display: none; }
+#hub, #sales { display: none; }
+body[data-screen="hub"] #hub { display: grid; }
+body[data-screen="sales"] #sales { display: flex; }
+#hub { position: fixed; inset: 0; z-index: 50; grid-template-columns: 1fr 1fr; font-family: 'Pretendard Variable', Pretendard, var(--font); background: #14151c; }
+.hub-top { position: absolute; top: 26px; left: 0; right: 0; text-align: center; z-index: 3; pointer-events: none; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; opacity: .85; text-shadow: 0 1px 8px rgba(0, 0, 0, .25); }
+.hub-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; padding: 8vw 7vw; text-decoration: none; color: #fff; transition: flex .5s, filter .4s; isolation: isolate; }
+.hub-card.pub { background: radial-gradient(120% 90% at 20% 10%, #8c86ff 0%, #4b45c9 45%, #2a2680 100%); }
+.hub-card.mkt { background: radial-gradient(120% 90% at 80% 10%, #3fe0c5 0%, #0f9aa8 45%, #0b4f6e 100%); }
+.hub-card::before { content: ''; position: absolute; inset: -20%; z-index: -1; background: radial-gradient(circle at var(--mx, 50%) var(--my, 40%), rgba(255, 255, 255, .28), transparent 38%); opacity: 0; transition: opacity .4s; }
+.hub-card:hover::before, .hub-card:focus-visible::before { opacity: 1; }
+.hub-card .orb { position: absolute; right: -80px; bottom: -80px; width: 340px; height: 340px; border-radius: 50%; z-index: -1; background: rgba(255, 255, 255, .09); transition: transform .8s cubic-bezier(.2, .9, .3, 1); }
+.hub-card .orb.o2 { right: 90px; bottom: 140px; width: 130px; height: 130px; background: rgba(255, 255, 255, .07); }
+.hub-card:hover .orb { transform: scale(1.18) translate(-14px, -14px); }
+.hub-card .ico { font-size: 44px; line-height: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .25)); transition: transform .5s cubic-bezier(.2, .9, .3, 1.3); }
+.hub-card:hover .ico { transform: translateY(-6px) rotate(-6deg) scale(1.1); }
+.hub-card .eyebrow { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; opacity: .75; font-weight: 600; }
+.hub-card h2 { margin: 0; font-size: clamp(28px, 4vw, 54px); line-height: 1.12; font-weight: 800; letter-spacing: -0.045em; }
+.hub-card h2 span { display: block; opacity: .88; font-weight: 600; font-size: .5em; letter-spacing: -0.02em; margin-top: 10px; }
+.hub-card p { margin: 0; font-size: 15px; opacity: .85; max-width: 26em; line-height: 1.6; }
+.hub-card .go { margin-top: 10px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 999px; background: #fff; color: #23206b; font-weight: 700; font-size: 15px; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .5); transition: gap .3s, transform .3s; }
+.hub-card.mkt .go { color: #0b4f6e; }
+.hub-card:hover .go { gap: 16px; transform: translateY(-2px); }
+.hub-card .soon { display: inline-block; font-size: 12px; padding: 3px 11px; border-radius: 999px; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .35); font-weight: 600; }
+.hub-divider { position: absolute; left: 50%; top: 12%; bottom: 12%; width: 1px; background: linear-gradient(transparent, rgba(255, 255, 255, .55), transparent); z-index: 2; pointer-events: none; }
+.hub-card { animation: hubin .8s both cubic-bezier(.2, .9, .3, 1); }
+.hub-card.mkt { animation-delay: .12s; }
+@keyframes hubin { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { #hub { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .hub-divider { display: none; } .hub-card { padding: 56px 28px 24px; gap: 8px; } .hub-card .ico { font-size: 32px; } .hub-card p { display: none; } .hub-top { top: 14px; } }
+@media (prefers-reduced-motion: reduce) { .hub-card, .hub-card .orb, .hub-card .ico { animation: none; transition: none; } }
+#sales { position: fixed; inset: 0; z-index: 50; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; font-family: 'Pretendard Variable', Pretendard, var(--font); }
+#sales .sc { background: var(--surface); border: 1px solid var(--hair); border-radius: 24px; box-shadow: var(--sh); padding: 44px 40px; max-width: 520px; width: 100%; }
+#sales h2 { margin: 6px 0 10px; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(100deg, #0b4f6e, #0f9aa8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#sales p { color: var(--muted); line-height: 1.7; margin: 0 0 22px; }
+#sales .big { font-size: 48px; }
+@media print { #hub, #sales { display: none !important; } }
+
 .sub { display: inline-block; padding: 3px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--hair); box-shadow: var(--sh); font-size: clamp(13px, 2.4vw, 15px); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ctrl { background: var(--surface); border: 1px solid var(--hair); border-radius: 18px; box-shadow: var(--sh); padding: 6px 18px; }
 .ctrl > .bar, .ctrl > .nav, .ctrl > .fbar { padding: 11px 0; margin: 0; }
@@ -589,9 +634,39 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 @media print { .rsec { display: none; } }
 </style>
 </head>
-<body>
+<body data-screen="hub">
+<main id="hub" aria-label="메인">
+  <div class="hub-top">예문사 · 월간계획표</div>
+  <div class="hub-divider"></div>
+  <a class="hub-card pub" href="#pub">
+    <i class="orb"></i><i class="orb o2"></i>
+    <span class="ico" aria-hidden="true">📚</span>
+    <span class="eyebrow">Publishing Division</span>
+    <h2>도서출판본부<span>월간계획표</span></h2>
+    <p>발주·출간 일정, 담당자·조판자 배정, 인쇄부수 이력까지 한 곳에서.</p>
+    <span class="go">들어가기 <b>→</b></span>
+  </a>
+  <a class="hub-card mkt" href="#sales">
+    <i class="orb"></i><i class="orb o2"></i>
+    <span class="ico" aria-hidden="true">📈</span>
+    <span class="eyebrow">Sales &amp; Marketing</span>
+    <h2>영업마케팅부<span>월간계획표</span></h2>
+    <p>영업·마케팅 월간 일정을 정리하는 공간입니다.</p>
+    <span class="soon">세부 내용 준비 중</span>
+    <span class="go">들어가기 <b>→</b></span>
+  </a>
+</main>
+<section id="sales" aria-label="영업마케팅부 월간계획표">
+  <div class="sc">
+    <div class="big" aria-hidden="true">📈</div>
+    <h2>영업마케팅부 월간계획표</h2>
+    <p>세부 내용은 곧 채워질 예정입니다.<br>준비가 끝나면 이 자리에 월간 일정표가 나타납니다.</p>
+    <a class="btn pri" href="#hub" style="text-decoration:none;display:inline-block">← 메인으로</a>
+  </div>
+</section>
 <div class="wrap">
   <header class="top">
+    <a class="backhub" href="#hub">← 메인</a>
     <div class="art" id="art" aria-hidden="true"></div>
     <div class="topright"><a class="toplink" href="https://3rdsch.vercel.app" target="_blank" rel="noopener noreferrer">📋 주간계획서 바로가기 ↗</a><div class="xoff-card" id="xoffCard" aria-live="polite"></div></div>
     <h1>도서출판본부 월간계획표</h1>
@@ -1361,6 +1436,14 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     try { if (location.hash.slice(1) !== hashFor()) location.hash = hashFor(); } catch (e) { /* 주소 표시줄 갱신 실패는 무시 */ }
     render();
   }
+  function route() {
+    var s = '';
+    try { s = location.hash.slice(1); } catch (e) { s = ''; }
+    var sc = (s === '' || s === 'hub') ? 'hub' : (s === 'sales' ? 'sales' : 'pub');
+    document.body.dataset.screen = sc;
+    document.title = sc === 'sales' ? '영업마케팅부 월간계획표' : sc === 'hub' ? '예문사 월간계획표' : '도서출판본부 월간계획표';
+    window.scrollTo(0, 0);
+  }
   function fromHash() {
     var s = '';
     try { s = location.hash.slice(1); } catch (e) { s = ''; }
@@ -1953,7 +2036,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     $('edDel').addEventListener('click', deleteEditor);
     $('ed').addEventListener('mousedown', function (e) { if (e.target === $('ed')) closeEditor(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ed').hidden) closeEditor(); });
-    window.addEventListener('hashchange', function () { fromHash(); render(); });
+    window.addEventListener('hashchange', function () { route(); if (document.body.dataset.screen === 'pub') { fromHash(); render(); } });
     window.addEventListener('pagehide', flushNote);
   }
 
@@ -2627,6 +2710,10 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
   try { compact = localStorage.getItem('cal.compact') === '1'; } catch (e) { compact = false; }
   $('cmp').checked = compact;
   buildEditorOnce();
+  Array.prototype.forEach.call(document.querySelectorAll('.hub-card'), function (c) {
+    c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); });
+  });
+  route();
   fromHash();
   wire();
   render();
