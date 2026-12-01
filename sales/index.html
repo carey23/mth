@@ -665,15 +665,18 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 .mtools .btn.pri { padding: 6px 16px; }
 
 /* 달력 일정 */
-.cat { font-weight: 700; color: hsl(var(--h) var(--s, 64%) var(--dl)); white-space: nowrap; }
-.cat::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: currentColor; margin-right: 4px; vertical-align: 1px; }
-.ent .tm { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 3px; }
+.cat { font-weight: 600; color: hsl(var(--h) var(--s, 64%) var(--dl)); white-space: nowrap; }
+.cat.csx { color: var(--muted); }
+.ent.g { display: grid; grid-template-columns: 3.1em minmax(0, 1fr); column-gap: 6px; align-items: baseline; }
+.ent .tm { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .92em; color: var(--ink); white-space: nowrap; }
+.ent .eb { min-width: 0; }
+.pdots { display: inline-flex; flex-wrap: wrap; gap: 3px; vertical-align: middle; margin-left: 2px; }
+.pr .pdots { justify-content: flex-end; }
+.cal.compact .ent.g .eb { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp { font-weight: 700; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .pj { display: block; font-size: 11.5px; color: var(--muted); }
 .ent.done .tt { text-decoration: line-through; color: var(--muted); }
 .ent.cancel { opacity: .45; } .ent.cancel .tt { text-decoration: line-through; }
-.ent.cs .cat { color: var(--muted); }
-.ent.cs .cat::before { border-radius: 50%; background: none; border: 1.5px solid currentColor; width: 7px; height: 7px; }
 .cont { color: var(--muted); }
 .cal.compact .ent { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal.compact .pj { display: none; }
@@ -1112,25 +1115,31 @@ function deleteNotice(){
 }
 
 /* 월간 */
-function entryEl(o){
+function fmtTime(t){const m=/^\s*(\d{1,2})\s*[:시.]?\s*(\d{2})?\s*분?\s*$/.exec(t||'');if(!m)return (t||'').trim();const hh=+m[1];if(hh>23)return t.trim();return pad(hh)+':'+(m[2]||'00');}
+function catTag(k,cs){return h('span',{class:'cat'+(cs?' csx':''),style:cs?null:cStyle(k),text:'['+(k||'기타')+']'});}
+function pdot(n){const p=PEOPLE.find(x=>x.n===n);return h('span',{class:'dz dot',style:'--h:'+(p?p.h:0)+(p&&p.ghost?';--ds:10%':''),text:short(n),title:n});}
+function dots(list){return list.length?h('span',{class:'pdots'},list.map(pdot)):null;}
+function entryEl(o,tcol){
   const e=o.e,people=e.people||[];
   const dim=(fPerson&&!people.includes(fPerson))||(fCat&&e.cat!==fCat);
-  const cls='ent'+(dim?' dim':'')+(e.status==='완료'?' done':'')+(e.status==='취소'?' cancel':'');
+  const cls='ent'+(tcol?' g':'')+(dim?' dim':'')+(e.status==='완료'?' done':'')+(e.status==='취소'?' cancel':'');
   const cont=o.idx>0;
-  return h('button',{type:'button',class:cls,'data-id':o.id,'data-kind':'ev',title:[e.cat,e.title,people.join('·'),e.place].filter(Boolean).join(' · ')},
-    cont?h('span',{class:'cont',text:'↳ '}):h('span',{class:'cat',style:cStyle(e.cat),text:e.cat||'기타'}),' ',
-    !cont&&e.time?h('span',{class:'tm',text:e.time}):null,
+  const body=h('span',{class:'eb'},
+    cont?h('span',{class:'cont',text:'↳ '}):catTag(e.cat),' ',
     h('span',{class:'tt',text:e.title||''}),
     o.tot>1?h('span',{class:'pp',text:' ('+(o.idx+1)+'/'+o.tot+')'}):null,' ',
-    people.length?h('span',{class:'pp'},people.map((n,i)=>[i?'·':'',h('span',{style:'color:hsl('+(PEOPLE.find(p=>p.n===n)||{h:0}).h+' 60% var(--cl))',text:short(n)})])):null,
+    dots(people),
     !cont&&e.project&&pjName(e.project)?h('span',{class:'pj',text:'▸ '+pjName(e.project)}):null);
+  return h('button',{type:'button',class:cls,'data-id':o.id,'data-kind':'ev',title:[e.time?fmtTime(e.time):'',e.cat,e.title,people.join('·'),e.place].filter(Boolean).join(' · ')},
+    tcol?h('span',{class:'tm',text:!cont&&e.time?fmtTime(e.time):''}):null, body);
 }
-function csEl(o){
+function csEl(o,tcol){
   const c=o.c;const dim=(fPerson&&c.requester!==fPerson&&fPerson!=='이정현')||fCat;
-  return h('button',{type:'button',class:'ent cs'+(dim?' dim':'')+(c.status==='완료'?' done':''),'data-id':o.id,'data-kind':'cs',title:'CS · '+c.cat+' · '+c.item},
-    h('span',{class:'cat',text:'CS '+(c.cat||'')}),' ',h('span',{class:'tt',text:c.item||''}),
-    c.amount?h('span',{class:'pp',text:' '+won(c.amount)}):null,
-    c.status!=='완료'?h('span',{class:'pp',style:'color:var(--err)',text:' '+c.status}):null);
+  return h('button',{type:'button',class:'ent cs'+(tcol?' g':'')+(dim?' dim':'')+(c.status==='완료'?' done':''),'data-id':o.id,'data-kind':'cs',title:'CS · '+c.cat+' · '+c.item},
+    tcol?h('span',{class:'tm'}):null,
+    h('span',{class:'eb'},catTag('CS '+(c.cat||''),true),' ',h('span',{class:'tt',text:c.item||''}),
+      c.amount?h('span',{class:'pp',text:' '+won(c.amount)}):null,
+      c.status!=='완료'?h('span',{class:'pp',style:'color:var(--err)',text:' '+c.status}):null));
 }
 function renderMonth(){
   const y=view.y,m=view.m,first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),rows=Math.ceil((first+days)/7);
@@ -1142,7 +1151,8 @@ function renderMonth(){
     const key=ymKey(y,m)+'-'+pad(d),hol=holiday(y,m,d),off=col===0||!!hol;
     const all=(byDate.get(key)||[]).map(o=>({k:'ev',o})).concat(showCs?(csByDate.get(key)||[]).map(o=>({k:'cs',o})):[]);
     const open=openDays.has(key);
-    const list=(open?all:all.slice(0,LIMIT)).map(x=>x.k==='ev'?entryEl(x.o):csEl(x.o));
+    const tcol=all.some(x=>x.k==='ev'&&x.o.idx===0&&x.o.e.time);
+    const list=(open?all:all.slice(0,LIMIT)).map(x=>x.k==='ev'?entryEl(x.o,tcol):csEl(x.o,tcol));
     if(all.length>LIMIT)list.push(h('button',{type:'button',class:'more','data-more':key,text:open?'접기':'+'+(all.length-LIMIT)+'건 더보기'}));
     cal.appendChild(h('div',{class:'day'+(key===todayKey?' today':'')+(all.length?'':' idle'),'data-date':key},
       h('div',{class:'dn'+(off?' sun':col===6?' sat':'')},h('span',{class:'num',text:d}),h('span',{class:'wd',text:DOW[col]+'요일'}),hol?h('span',{class:'hl',text:hol}):null,
@@ -1219,7 +1229,7 @@ function renderProjects(){
         p.goal?h('p',{class:'goal',text:p.goal}):null,
         h('div',{class:'prog',role:'img','aria-label':'완료율 '+pct+'%'},h('i',{style:'width:'+pct+'%'}))),
       h('div',{class:'pl'},evs.length?evs.map(([eid,e])=>h('button',{type:'button',class:'pr'+(e.status==='완료'?' done':''),'data-id':eid,'data-kind':'ev'},
-        h('span',{class:'d',text:dot(e.date)}),h('span',{class:'t'},h('span',{class:'cat',style:cStyle(e.cat),text:e.cat}),' ',e.title),h('span',{class:'pp',text:(e.people||[]).map(short).join('·')}))):h('p',{class:'empty',text:'연결된 일정이 없습니다.'})),
+        h('span',{class:'d',text:dot(e.date)}),h('span',{class:'t'},catTag(e.cat),' ',e.title),dots(e.people||[]))):h('p',{class:'empty',text:'연결된 일정이 없습니다.'})),
       h('div',{class:'pfoot'},h('button',{type:'button',class:'ghost','data-addfor':id,text:'＋ 이 프로젝트에 일정 추가'}))));
   });
   const loose=[...entries.values()].filter(e=>e&&!e.project).length;
