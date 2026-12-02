@@ -648,6 +648,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 </style>
 </head>
 <body data-screen="hub">
+<script>/* 예전 주소(#sales)로 들어와도 영업마케팅부 페이지로 보냄 */ if (location.hash === "#sales") location.replace("/sales/");</script>
 <main id="hub" aria-label="메인">
   <div class="hub-top">예문사 · 월간계획표</div>
   <div class="hub-divider"></div>
@@ -659,13 +660,12 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     <p>발주·출간 일정, 담당자·조판자 배정, 인쇄부수 이력까지 한 곳에서.</p>
     <span class="go">들어가기 <b>→</b></span>
   </a>
-  <a class="hub-card mkt" href="#sales">
+  <a class="hub-card mkt" href="/sales/">
     <i class="orb"></i><i class="orb o2"></i>
     <span class="ico" aria-hidden="true">📈</span>
     <span class="eyebrow">Sales &amp; Marketing</span>
     <h2>영업마케팅부<span>월간계획표</span></h2>
     <p>영업·마케팅 월간 일정을 정리하는 공간입니다.</p>
-    <span class="soon">세부 내용 준비 중</span>
     <span class="go">들어가기 <b>→</b></span>
   </a>
 </main>
