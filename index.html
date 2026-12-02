@@ -631,6 +631,13 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 .rmc .more { font-size: 11px; color: var(--muted); }
 @media (max-width: 560px) { .rmc { min-height: 60px; } .rmc .c { font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .rpill:not(.busy):not(.off), .rpill .rt b, .rpill .rt b::after { animation: none; } }
+.rblk { touch-action: none; }
+.rblk.drag { cursor: grabbing; z-index: 5; box-shadow: 0 10px 22px -6px hsl(var(--h) 65% 40% / .7); opacity: .92; transition: none; animation: none; }
+.rblk { cursor: grab; }
+.rwd.drop { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transform: translateY(-3px) scale(1.04); }
+.rwd.drop small { color: inherit; }
+.rmc.drop { border-color: var(--accent); background: var(--hover); box-shadow: 0 0 0 2px var(--accent) inset; }
+.rmc .c { cursor: grab; }
 @media print { .rsec { display: none; } }
 </style>
 </head>
@@ -646,12 +653,13 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     <p>발주·출간 일정, 담당자·조판자 배정, 인쇄부수 이력까지 한 곳에서.</p>
     <span class="go">들어가기 <b>→</b></span>
   </a>
-  <a class="hub-card mkt" href="/sales/">
+  <a class="hub-card mkt" href="#sales">
     <i class="orb"></i><i class="orb o2"></i>
     <span class="ico" aria-hidden="true">📈</span>
     <span class="eyebrow">Sales &amp; Marketing</span>
     <h2>영업마케팅부<span>월간계획표</span></h2>
     <p>영업·마케팅 월간 일정을 정리하는 공간입니다.</p>
+    <span class="soon">세부 내용 준비 중</span>
     <span class="go">들어가기 <b>→</b></span>
   </a>
 </main>
@@ -2479,16 +2487,24 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     for (var i = 0; i < weeks * 7; i++) {
       (function () {
         var x = new Date(start); x.setDate(start.getDate() + i);
-        var t = dstr(x), rows = rDay(t), cell = h('button', { type: 'button', class: 'rmc' + (x.getMonth() !== d.getMonth() ? ' out' : '') + (t === td ? ' today' : '') + (x.getDay() === 0 ? ' sun' : '') + (x.getDay() === 6 ? ' sat' : ''),
-          onclick: function () { room.day = t; room.view = 'day'; renderRoomPanel(); } }, h('span', { class: 'n', text: x.getDate() }));
-        rows.slice(0, 3).forEach(function (r) { cell.appendChild(h('span', { class: 'c', style: '--h:' + rHue(r.booker || r.title), text: mmTxt(r.start_min) + ' ' + r.title })); });
+        var t = dstr(x), rows = rDay(t), cell = h('div', { tabindex: '0', role: 'button', 'data-day': t, class: 'rmc' + (x.getMonth() !== d.getMonth() ? ' out' : '') + (t === td ? ' today' : '') + (x.getDay() === 0 ? ' sun' : '') + (x.getDay() === 6 ? ' sat' : ''),
+          onclick: function () { room.day = t; room.view = 'day'; renderRoomPanel(); },
+          onkeydown: function (e) { if (e.key === 'Enter') { room.day = t; room.view = 'day'; renderRoomPanel(); } },
+          ondragover: function (e) { e.preventDefault(); cell.classList.add('drop'); },
+          ondragleave: function () { cell.classList.remove('drop'); },
+          ondrop: function (e) { e.preventDefault(); cell.classList.remove('drop'); var id = +e.dataTransfer.getData('text/plain'); var r0 = room.rows.filter(function (q) { return q.id === id; })[0]; if (r0) moveRoom(r0, t, r0.start_min); } }, h('span', { class: 'n', text: x.getDate() }));
+        rows.slice(0, 3).forEach(function (r) {
+          cell.appendChild(h('span', { class: 'c', draggable: 'true', title: '끌어서 다른 날짜로 옮기기 · 클릭하면 수정', style: '--h:' + rHue(r.booker || r.title), text: mmTxt(r.start_min) + ' ' + r.title,
+            ondragstart: function (e) { e.dataTransfer.setData('text/plain', String(r.id)); e.dataTransfer.effectAllowed = 'move'; },
+            onclick: function (e) { e.stopPropagation(); openRoomEditor(r); } }));
+        });
         if (rows.length > 3) cell.appendChild(h('span', { class: 'more', text: '+' + (rows.length - 3) + '건 더' }));
         g.appendChild(cell);
       })();
     }
     box.appendChild(head);
     box.appendChild(g);
-    box.appendChild(h('div', { class: 'rhint', text: '날짜를 누르면 그날의 시간표로 이동해 바로 예약할 수 있습니다. 한 번에 여러 날을 잡으려면 ＋ 예약의 "반복 예약"을 쓰세요.' }));
+    box.appendChild(h('div', { class: 'rhint', text: '날짜를 누르면 그날의 시간표로 이동하고, 예약 막대를 끌어 다른 날짜로 옮길 수 있습니다. 한 번에 여러 날을 잡으려면 ＋ 예약의 "반복 예약"을 쓰세요.' }));
   }
   function renderRoomPanel() {
     var box = $('rIn');
@@ -2513,7 +2529,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
         var x = new Date(mon); x.setDate(mon.getDate() + i);
         var t = dstr(x), c = rDay(t).length, dots = h('i');
         for (var k = 0; k < Math.min(c, 4); k++) dots.appendChild(h('span'));
-        week.appendChild(h('button', { type: 'button', class: 'rwd' + (t === room.day ? ' sel' : '') + (t === td ? ' today' : '') + (x.getDay() === 0 ? ' sun' : '') + (x.getDay() === 6 ? ' sat' : ''), onclick: function () { room.day = t; renderRoomPanel(); } },
+        week.appendChild(h('button', { type: 'button', 'data-day': t, class: 'rwd' + (t === room.day ? ' sel' : '') + (t === td ? ' today' : '') + (x.getDay() === 0 ? ' sun' : '') + (x.getDay() === 6 ? ' sat' : ''), onclick: function () { room.day = t; renderRoomPanel(); } },
           h('small', { text: DOW[x.getDay()] }), h('b', { text: x.getDate() }), dots));
       })();
     }
@@ -2526,8 +2542,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
       if (rr <= l) return;
       track.appendChild(h('div', { class: 'rblk', style: 'left:' + ((l - R0) / (R1 - R0) * 100) + '%;width:' + ((rr - l) / (R1 - R0) * 100) + '%;--h:' + rHue(r.booker || r.title),
         title: mmTxt(r.start_min) + '~' + mmTxt(r.end_min) + ' ' + r.title + (r.booker ? ' (' + r.booker + ')' : ''),
-        onpointerdown: function (ev) { ev.stopPropagation(); },
-        onclick: function (ev) { ev.stopPropagation(); openRoomEditor(r); } },
+        onpointerdown: function (ev) { blockDrag(ev, r, track); },
+        onclick: function (ev) { ev.stopPropagation(); } },
         h('b', { text: r.title }), h('small', { text: (r.booker || '') + ' ' + mmTxt(r.start_min) })));
     });
     if (room.day === td && nm >= R0 && nm <= R1) track.appendChild(h('div', { class: 'rnow', style: 'left:' + ((nm - R0) / (R1 - R0) * 100) + '%' }));
@@ -2541,10 +2557,55 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     });
     box.appendChild(head);
     box.appendChild(week);
-    box.appendChild(h('div', { class: 'rtl' }, hours, track, h('div', { class: 'rhint', text: '빈 시간대를 클릭하거나 드래그하면 예약창이 열립니다. 막대를 누르면 수정·삭제할 수 있어요.' })));
+    box.appendChild(h('div', { class: 'rtl' }, hours, track, h('div', { class: 'rhint', text: '빈 시간대를 클릭·드래그하면 예약창이 열립니다. 막대를 끌어 시간을 옮기거나 위쪽 날짜 칸에 놓아 다른 날로 옮길 수 있고, 누르면 수정·삭제할 수 있어요.' })));
     box.appendChild(rows.length ? list : h('div', { class: 'rempty', text: '이 날은 예약이 없습니다. 첫 예약을 남겨보세요 ✨' }));
   }
   function rGo(n) { var d = dparse(room.day); d.setDate(d.getDate() + n); room.day = dstr(d); renderRoomPanel(); }
+
+  function moveRoom(r, day, start) {
+    var len = r.end_min - r.start_min, end = start + len;
+    if (day === r.day && start === r.start_min) { renderRoomPanel(); return; }
+    if (end > 1440 || start < 0) { toast('옮길 수 없는 시간입니다.'); renderRoomPanel(); return; }
+    var hit = rDay(day).filter(function (q) { return q.id !== r.id && q.start_min < end && start < q.end_min; })[0];
+    if (hit) { toast('이미 예약된 시간과 겹쳐서 옮길 수 없습니다. (' + mmTxt(hit.start_min) + '~' + mmTxt(hit.end_min) + ' ' + hit.title + ')'); renderRoomPanel(); return; }
+    var old = { day: r.day, start_min: r.start_min, end_min: r.end_min };
+    r.day = day; r.start_min = start; r.end_min = end;
+    renderRoomPill(); renderRoomPanel();
+    sb.from('room_bookings').update({ day: day, start_min: start, end_min: end }).eq('id', r.id).then(function (x) {
+      if (x.error) { r.day = old.day; r.start_min = old.start_min; r.end_min = old.end_min; toast(roomErr(x.error)); renderRoomPill(); renderRoomPanel(); }
+      else toast(mmTxt(start) + '~' + mmTxt(end) + ' 으로 옮겼습니다.');
+    }, function (e) { r.day = old.day; r.start_min = old.start_min; r.end_min = old.end_min; toast(roomErr(e)); renderRoomPanel(); });
+  }
+  function blockDrag(ev, r, track) {
+    ev.stopPropagation();
+    if (ev.button > 0) return;
+    var el = ev.currentTarget, tw = track.getBoundingClientRect().width, x0 = ev.clientX, moved = false, ns = r.start_min, tgt = null;
+    var len = r.end_min - r.start_min, small = el.querySelector('small'), orig = small ? small.textContent : '';
+    try { el.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
+    el.style.touchAction = 'none';
+    function clearTgt() { Array.prototype.forEach.call(document.querySelectorAll('.rwd.drop'), function (n) { n.classList.remove('drop'); }); }
+    function mv(e) {
+      var dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) < 5 && Math.abs(e.clientY - ev.clientY) < 5) return;
+      moved = true; el.classList.add('drag');
+      ns = Math.round((r.start_min + dx / tw * (R1 - R0)) / 30) * 30;
+      ns = Math.max(R0, Math.min(ns, Math.max(R0, R1 - len)));
+      el.style.transform = 'translateX(' + ((ns - r.start_min) / (R1 - R0) * tw) + 'px)';
+      if (small) small.textContent = mmTxt(ns) + '~' + mmTxt(ns + len);
+      clearTgt(); tgt = null;
+      var under = document.elementFromPoint(e.clientX, e.clientY), chip = under && under.closest ? under.closest('.rwd') : null;
+      if (chip && chip.getAttribute('data-day') !== r.day) { tgt = chip.getAttribute('data-day'); chip.classList.add('drop'); }
+    }
+    function up() {
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', cancel);
+      clearTgt();
+      if (!moved) { openRoomEditor(r); return; }
+      el.classList.remove('drag');
+      moveRoom(r, tgt || r.day, tgt ? r.start_min : ns);
+    }
+    function cancel() { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', cancel); clearTgt(); renderRoomPanel(); }
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', cancel);
+  }
 
   function wireTrack(track) {
     var drag = null, ghost = null;
