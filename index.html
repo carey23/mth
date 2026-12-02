@@ -584,8 +584,8 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
   background-image: linear-gradient(to right, var(--hair) 1px, transparent 1px), linear-gradient(to right, rgba(128, 128, 140, .16) 1px, transparent 1px);
   background-size: calc(100% / 10) 100%, calc(100% / 20) 100%; }
 .rtrack:hover { border-color: var(--accent); }
-.rblk { position: absolute; top: 6px; bottom: 6px; border-radius: 10px; padding: 5px 8px; overflow: hidden; cursor: pointer; background: hsl(var(--h) 75% 55% / .18); border-left: 4px solid hsl(var(--h) 65% 52%); color: var(--ink); font-size: 12px; line-height: 1.3; transition: transform .2s, box-shadow .2s; animation: rpop .45s both cubic-bezier(.2, .9, .3, 1.2); }
-.rblk:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -6px hsl(var(--h) 65% 40% / .6); z-index: 2; }
+.rblk { position: absolute; top: 6px; bottom: 6px; border-radius: 10px; padding: 5px 8px 5px 12px; overflow: hidden; cursor: pointer; background: hsl(var(--h) 75% 55% / .18); box-shadow: inset 4px 0 0 hsl(var(--h) 65% 52%); color: var(--ink); font-size: 12px; line-height: 1.3; transition: transform .2s, box-shadow .2s; animation: rpop .45s both cubic-bezier(.2, .9, .3, 1.2); }
+.rblk:hover { transform: translateY(-2px); box-shadow: inset 4px 0 0 hsl(var(--h) 65% 52%), 0 6px 14px -6px hsl(var(--h) 65% 40% / .6); z-index: 2; }
 .rblk b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rblk small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 @keyframes rpop { from { opacity: 0; transform: scaleX(.6); } to { opacity: 1; transform: none; } }
@@ -632,12 +632,18 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 @media (max-width: 560px) { .rmc { min-height: 60px; } .rmc .c { font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .rpill:not(.busy):not(.off), .rpill .rt b, .rpill .rt b::after { animation: none; } }
 .rblk { touch-action: none; }
-.rblk.drag { cursor: grabbing; z-index: 5; box-shadow: 0 10px 22px -6px hsl(var(--h) 65% 40% / .7); opacity: .92; transition: none; animation: none; }
+.rblk.drag { cursor: grabbing; z-index: 5; box-shadow: inset 4px 0 0 hsl(var(--h) 65% 52%), 0 10px 22px -6px hsl(var(--h) 65% 40% / .7); opacity: .92; transition: none; animation: none; }
 .rblk { cursor: grab; }
 .rwd.drop { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transform: translateY(-3px) scale(1.04); }
 .rwd.drop small { color: inherit; }
 .rmc.drop { border-color: var(--accent); background: var(--hover); box-shadow: 0 0 0 2px var(--accent) inset; }
 .rmc .c { cursor: grab; }
+.rrz { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none; z-index: 3; }
+.rrz.l { left: 0; width: 14px; } .rrz.r { right: 0; width: 12px; }
+.rrz::after { content: ''; position: absolute; top: 50%; width: 3px; height: 22px; margin-top: -11px; border-radius: 3px; background: hsl(var(--h) 65% 45%); opacity: 0; transition: opacity .2s; }
+.rrz.l::after { left: 6px; } .rrz.r::after { right: 3px; }
+.rblk:hover .rrz::after, .rblk.drag .rrz::after { opacity: .8; }
+@media (hover: none) { .rrz::after { opacity: .5; } }
 @media print { .rsec { display: none; } }
 </style>
 </head>
@@ -1446,7 +1452,10 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
   function route() {
     var s = '';
     try { s = location.hash.slice(1); } catch (e) { s = ''; }
+    var entered = false;
+    try { entered = sessionStorage.getItem('mth.entered') === '1'; } catch (e) { entered = false; }
     var sc = (s === '' || s === 'hub') ? 'hub' : (s === 'sales' ? 'sales' : 'pub');
+    if (sc === 'pub' && !entered) sc = 'hub';
     document.body.dataset.screen = sc;
     document.title = sc === 'sales' ? '영업마케팅부 월간계획표' : sc === 'hub' ? '예문사 월간계획표' : '도서출판본부 월간계획표';
     window.scrollTo(0, 0);
@@ -2544,7 +2553,9 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
         title: mmTxt(r.start_min) + '~' + mmTxt(r.end_min) + ' ' + r.title + (r.booker ? ' (' + r.booker + ')' : ''),
         onpointerdown: function (ev) { blockDrag(ev, r, track); },
         onclick: function (ev) { ev.stopPropagation(); } },
-        h('b', { text: r.title }), h('small', { text: (r.booker || '') + ' ' + mmTxt(r.start_min) })));
+        h('span', { class: 'rrz l', title: '끌어서 시작 시간 조절', onpointerdown: function (ev) { blockResize(ev, r, track, 'l'); } }),
+        h('b', { text: r.title }), h('small', { text: (r.booker || '') + ' ' + mmTxt(r.start_min) + '~' + mmTxt(r.end_min) }),
+        h('span', { class: 'rrz r', title: '끌어서 종료 시간 조절', onpointerdown: function (ev) { blockResize(ev, r, track, 'r'); } })));
     });
     if (room.day === td && nm >= R0 && nm <= R1) track.appendChild(h('div', { class: 'rnow', style: 'left:' + ((nm - R0) / (R1 - R0) * 100) + '%' }));
     wireTrack(track);
@@ -2557,7 +2568,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
     });
     box.appendChild(head);
     box.appendChild(week);
-    box.appendChild(h('div', { class: 'rtl' }, hours, track, h('div', { class: 'rhint', text: '빈 시간대를 클릭·드래그하면 예약창이 열립니다. 막대를 끌어 시간을 옮기거나 위쪽 날짜 칸에 놓아 다른 날로 옮길 수 있고, 누르면 수정·삭제할 수 있어요.' })));
+    box.appendChild(h('div', { class: 'rtl' }, hours, track, h('div', { class: 'rhint', text: '빈 시간대를 클릭·드래그하면 예약창이 열립니다. 막대를 끌어 시간을 옮기고, 막대 양 끝을 끌어 회의 길이를 늘이거나 줄이고, 위쪽 날짜 칸에 놓아 다른 날로 옮길 수 있어요. 누르면 수정·삭제합니다.' })));
     box.appendChild(rows.length ? list : h('div', { class: 'rempty', text: '이 날은 예약이 없습니다. 첫 예약을 남겨보세요 ✨' }));
   }
   function rGo(n) { var d = dparse(room.day); d.setDate(d.getDate() + n); room.day = dstr(d); renderRoomPanel(); }
@@ -2575,6 +2586,40 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
       if (x.error) { r.day = old.day; r.start_min = old.start_min; r.end_min = old.end_min; toast(roomErr(x.error)); renderRoomPill(); renderRoomPanel(); }
       else toast(mmTxt(start) + '~' + mmTxt(end) + ' 으로 옮겼습니다.');
     }, function (e) { r.day = old.day; r.start_min = old.start_min; r.end_min = old.end_min; toast(roomErr(e)); renderRoomPanel(); });
+  }
+  function blockResize(ev, r, track, side) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (ev.button > 0) return;
+    var h0 = ev.currentTarget, el = h0.parentNode, tw = track.getBoundingClientRect().width, x0 = ev.clientX;
+    var ns = r.start_min, ne = r.end_min, small = el.querySelector('small'), moved = false;
+    try { h0.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
+    function mv(e) {
+      moved = true; el.classList.add('drag');
+      var dm = Math.round((e.clientX - x0) / tw * (R1 - R0) / 30) * 30;
+      if (side === 'r') ne = Math.max(r.start_min + 30, Math.min(r.end_min + dm, R1));
+      else ns = Math.max(R0, Math.min(r.start_min + dm, r.end_min - 30));
+      var l = Math.max(ns, R0);
+      el.style.left = ((l - R0) / (R1 - R0) * 100) + '%';
+      el.style.width = ((Math.min(ne, R1) - l) / (R1 - R0) * 100) + '%';
+      if (small) small.textContent = mmTxt(ns) + '~' + mmTxt(ne) + ' (' + ((ne - ns) / 60) + '시간)';
+    }
+    function done() { h0.removeEventListener('pointermove', mv); h0.removeEventListener('pointerup', up); h0.removeEventListener('pointercancel', cn); }
+    function up() { done(); if (!moved) return; el.classList.remove('drag'); resizeRoom(r, ns, ne); }
+    function cn() { done(); renderRoomPanel(); }
+    h0.addEventListener('pointermove', mv); h0.addEventListener('pointerup', up); h0.addEventListener('pointercancel', cn);
+  }
+  function resizeRoom(r, s0, e0) {
+    if (s0 === r.start_min && e0 === r.end_min) { renderRoomPanel(); return; }
+    var hit = rDay(r.day).filter(function (q) { return q.id !== r.id && q.start_min < e0 && s0 < q.end_min; })[0];
+    if (hit) { toast('다음 예약과 겹쳐서 늘릴 수 없습니다. (' + mmTxt(hit.start_min) + '~' + mmTxt(hit.end_min) + ' ' + hit.title + ')'); renderRoomPanel(); return; }
+    var o0 = r.start_min, o1 = r.end_min;
+    r.start_min = s0; r.end_min = e0;
+    renderRoomPill(); renderRoomPanel();
+    sb.from('room_bookings').update({ start_min: s0, end_min: e0 }).eq('id', r.id).then(function (x) {
+      if (x.error) { r.start_min = o0; r.end_min = o1; toast(roomErr(x.error)); renderRoomPill(); renderRoomPanel(); }
+      else toast('회의 시간을 ' + mmTxt(s0) + '~' + mmTxt(e0) + ' (' + ((e0 - s0) / 60) + '시간)으로 바꿨습니다.');
+    }, function (e) { r.start_min = o0; r.end_min = o1; toast(roomErr(e)); renderRoomPill(); renderRoomPanel(); });
   }
   function blockDrag(ev, r, track) {
     ev.stopPropagation();
@@ -2771,6 +2816,7 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
   $('cmp').checked = compact;
   buildEditorOnce();
   Array.prototype.forEach.call(document.querySelectorAll('.hub-card'), function (c) {
+    c.addEventListener('click', function () { try { sessionStorage.setItem('mth.entered', '1'); } catch (e) { /* 무시 */ } setTimeout(function () { route(); if (document.body.dataset.screen === 'pub') { fromHash(); render(); } }, 0); });
     c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); });
   });
   route();
