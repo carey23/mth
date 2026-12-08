@@ -925,9 +925,9 @@ const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const PEOPLE=[
   {n:'정경민',r:'차장',h:12},
   {n:'이은혜',r:'대리',h:205},
+  {n:'서미래',r:'대리',h:42},
   {n:'이정현',r:'대리 · CS',h:150},
-  {n:'김다인',r:'사원',h:285},
-  {n:'신규 마케터',r:'채용 중',h:40,ghost:1}
+  {n:'김다인',r:'사원',h:285}
 ];
 const CATS=[
   {k:'저자 서칭',h:265},{k:'촬영',h:330},{k:'외부 미팅',h:210},{k:'내부 미팅',h:180},
@@ -947,7 +947,7 @@ const KIND={ev:'entries',pj:'projects',cs:'cs'};
 const $=id=>document.getElementById(id);
 const pad=n=>(n<10?'0':'')+n;
 const ymKey=(y,m)=>y+'-'+pad(m);
-const short=n=>n==='신규 마케터'?'신규':n.slice(1);
+const short=n=>n.slice(1);
 const won=v=>'₩'+Math.round(+v||0).toLocaleString('ko-KR');
 const dot=d=>d?d.slice(5).replace('-','.'):'';
 
