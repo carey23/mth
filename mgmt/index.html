@@ -816,6 +816,52 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-more { display: block; width: 100%; margin-top: 10px; text-align: center; }
 .bd-stamp { right: 110px; bottom: 14px; }
 @media (max-width: 640px) { .bd-rh { grid-template-columns: auto 1fr auto auto; } .bd-rw { display: none; } .bd-rb { padding-left: 14px; } .bd-remain { display: none; } }
+
+/* ---- 관리부 공지사항 게시판 ---- */
+.g-leave { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 10px 22px; border-radius: 999px; background: linear-gradient(135deg, #5b50d6, #7b6cf2); color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(91, 80, 214, .7); }
+.g-leave:hover { filter: brightness(1.08); }
+.nb-card { --bacc: #c2570c; --bsoft: #fff0e0; background: var(--surface); border: 1px solid #f0d5a8; border-radius: 22px; box-shadow: var(--sh); margin-bottom: 14px; overflow: hidden; }
+.bd-sheet.n { --bacc: #c2570c; --bsoft: #fff0e0; }
+.bd-sh.n { background: linear-gradient(135deg, #9a4208, #d9792b); }
+.nb-h { display: flex; align-items: center; gap: 12px; padding: 15px 20px; background: linear-gradient(135deg, #9a4208, #d9792b); color: #fff; flex-wrap: wrap; }
+.nb-ico { font-size: 38px; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .7)); }
+.nb-h h2 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.04em; color: #fff; }
+.nb-h p { margin: 2px 0 0; font-size: 14.5px; color: rgba(255, 255, 255, .85); }
+.nb-go { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.nb-btn { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: #fff; color: #9a4208; }
+.nb-btn.ghost { background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+.nb-tabs { display: flex; gap: 6px; padding: 12px 18px 0; flex-wrap: wrap; }
+.nb-tab { border: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--muted); padding: 9px 16px; border-radius: 12px 12px 0 0; cursor: pointer; border-bottom: 3px solid transparent; }
+.nb-tab.on { color: var(--bacc); border-bottom-color: var(--bacc); background: var(--bsoft); }
+.nb-tab i { font-style: normal; font-size: 13px; background: var(--surface); border: 1px solid var(--hair); border-radius: 99px; padding: 1px 8px; margin-left: 6px; color: var(--muted); }
+.nb-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 2px; }
+.nb-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+.nb-chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.nb-list { padding: 6px 18px 14px; display: grid; }
+.nb-row { display: grid; grid-template-columns: 22px auto 1fr auto auto; gap: 10px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--hair); background: transparent; padding: 12px 4px; font: inherit; color: var(--ink); cursor: pointer; }
+.nb-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.nb-t { font-weight: 700; font-size: 17.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-m { color: var(--muted); font-size: 14.5px; white-space: nowrap; } .nb-att { color: var(--muted); font-size: 14.5px; white-space: nowrap; }
+.nb-new { font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #e0364c; border-radius: 6px; padding: 1px 6px; margin-left: 7px; }
+.nb-bd { font-size: 13.5px; font-weight: 800; border-radius: 99px; padding: 3px 11px; white-space: nowrap; }
+.nk1 { background: #ffe1e4; color: #b42318; } .nk2 { background: #e4ecff; color: #2a4fb8; } .nk3 { background: #e1f4e8; color: #17744c; } .nk4 { background: #fff0d2; color: #9a5a00; } .nk5 { background: #efe6ff; color: #5b3fb0; }
+.nb-empty { padding: 18px 6px; color: var(--muted); font-size: 16px; }
+.nb-foot { padding: 0 18px 16px; display: flex; gap: 8px; }
+.nb-read h3 { margin: 10px 0 0; font-size: 24px; letter-spacing: -.03em; }
+.nb-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 15px; margin: 8px 0 14px; }
+.nb-body { font-size: 17px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.nb-imgs a { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--hair); background: var(--bg); }
+.nb-imgs img { display: block; width: 100%; height: 150px; object-fit: cover; }
+.nb-files { display: grid; gap: 8px; margin: 12px 0; }
+.nb-file { display: flex; align-items: center; gap: 10px; border: 1px solid var(--hair); border-radius: 12px; padding: 10px 14px; font-size: 16px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.nb-file span.n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .nb-file small { color: var(--muted); font-size: 14px; }
+.nb-file.ed { cursor: default; } .nb-file button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+.nb-drop { border: 2px dashed #d3c9ae; border-radius: 16px; padding: 18px; text-align: center; color: var(--muted); background: color-mix(in srgb, var(--bg) 70%, var(--surface)); font-size: 15.5px; line-height: 1.7; cursor: pointer; display: block; }
+.nb-drop.over { border-color: var(--bacc); background: var(--bsoft); }
+.nb-drop b { color: var(--ink); } .nb-drop input { display: none; }
+@media (max-width: 640px) { .nb-row { grid-template-columns: auto 1fr; } .nb-row .nb-pin, .nb-row .nb-att { display: none; } .nb-row .nb-m { grid-column: 2; } }
+
 /* ---- 게시판 글씨 키움 (가독성) ---- */
 .bd-sheet { max-width: 840px; }
 .bd-sh h2 { font-size: 23px; }
@@ -855,11 +901,13 @@ body[data-screen="dept"] #dept { display: block; }
 <main id="dept" aria-label="경영지원본부 업무">
   <div class="g-wrap">
     <header class="g-top"><a class="sb-back" href="#mgmt">← 경영지원본부</a><h1 id="gTitle"></h1><div class="g-subt" id="gSub"></div>
+      <a class="g-leave" href="https://3rdsch.vercel.app/#worker" target="_blank" rel="noopener noreferrer">📅 연차관리표</a>
       <div class="xoff-card g-off" id="gOff" aria-label="전무님 휴무"></div></header>
     <nav class="g-tabs" id="gTabs"></nav>
     <section id="gBody"></section>
   </div>
 </main>
+<div class="modal" id="nbm" hidden><div class="sheet wide bd-sheet n" id="nbSheet" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="bm" hidden><div class="sheet wide bd-sheet" id="bmSheet" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="dm" hidden>
   <form class="sheet" id="dmForm" autocomplete="off" aria-labelledby="dmHead">
@@ -1058,6 +1106,7 @@ body[data-screen="dept"] #dept { display: block; }
   function loadDept() {
     if (!sb) return Promise.resolve();
     loadBoards();
+    loadNotices();
     loadOff();
     var from = new Date(); from.setDate(from.getDate() - 200);
     return Promise.all([
@@ -1083,9 +1132,9 @@ body[data-screen="dept"] #dept { display: block; }
     tabs.appendChild(h('a', { class: 'g-tab' + (log ? ' on' : ''), href: '#adminlog', text: '📝 관리부 업무일지' }));
     tabs.appendChild(h('a', { class: 'g-tab' + (!a ? ' on' : ''), href: '#logi', text: '🚚 물류부 월간계획표' }));
     var body = $('gBody'); body.textContent = '';
-    if (!DEPT.loaded) { if (!log && a) body.appendChild(renderBoards()); body.appendChild(h('div', { class: 'g-card g-warn', text: '불러오는 중…' })); return; }
-    if (!DEPT.ok) { if (!log && a) body.appendChild(renderBoards()); body.appendChild(h('div', { class: 'g-card g-warn' }, '이 기능을 처음 켜려면 Supabase SQL Editor에서 ', h('b', { text: 'dept_setup.sql' }), ' 을 한 번만 실행해 주세요. 그 뒤로는 바로 사용할 수 있습니다.')); return; }
-    if (!log && a) body.appendChild(renderBoards());
+    if (!DEPT.loaded) { if (!log && a) body.appendChild(renderNotices()); body.appendChild(renderBoards()); body.appendChild(h('div', { class: 'g-card g-warn', text: '불러오는 중…' })); return; }
+    if (!DEPT.ok) { if (!log && a) body.appendChild(renderNotices()); body.appendChild(renderBoards()); body.appendChild(h('div', { class: 'g-card g-warn' }, '이 기능을 처음 켜려면 Supabase SQL Editor에서 ', h('b', { text: 'dept_setup.sql' }), ' 을 한 번만 실행해 주세요. 그 뒤로는 바로 사용할 수 있습니다.')); return; }
+    if (!log && a) body.appendChild(renderNotices()); body.appendChild(renderBoards());
     body.appendChild(log ? dLogView() : dMonthView());
   }
   function dMonthView() {
@@ -1297,12 +1346,13 @@ body[data-screen="dept"] #dept { display: block; }
     $('dmForm').addEventListener('input', function () { if (dmId == null) DRAFT.set('dm', { t: $('dmTitle').value, n: $('dmNote').value }); });
     $('dmCancel').addEventListener('click', function () { DRAFT.clear('dm'); $('dm').hidden = true; });
     $('dmDel').addEventListener('click', delDeptEvent);
+    $('nbm').addEventListener('click', function (e) { if (e.target === $('nbm') && NB.view === 'list') closeNb(); });
     $('bm').addEventListener('click', function (e) { if (e.target === $('bm') && BRD.view !== 'new' && !bTyped()) closeBoard(); });
     $('dkForm').addEventListener('submit', saveDeptTask);
     $('dkForm').addEventListener('input', function () { if (dkId == null) DRAFT.set('dk', { t: $('dkTitle').value }); });
     $('dkCancel').addEventListener('click', function () { DRAFT.clear('dk'); $('dk').hidden = true; });
     $('dkDel').addEventListener('click', delDeptTask);
-    setInterval(function () { if (!document.hidden && document.body.dataset.screen === 'dept' && $('dm').hidden && $('dk').hidden && $('bm').hidden && $('rm').hidden && !(document.activeElement && document.activeElement.tagName === 'TEXTAREA')) loadDept(); }, 30000);
+    setInterval(function () { if (!document.hidden && document.body.dataset.screen === 'dept' && $('dm').hidden && $('dk').hidden && $('bm').hidden && $('nbm').hidden && !(document.activeElement && document.activeElement.tagName === 'TEXTAREA')) loadDept(); }, 30000);
     try {
       sb.channel('dept-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'dept_events' }, function () { if (document.body.dataset.screen === 'dept') loadDept(); })
@@ -1339,6 +1389,219 @@ body[data-screen="dept"] #dept { display: block; }
       if (t && t.classList && t.classList.contains('modal') && downT !== t) e.stopPropagation();
     }, true);
   })();
+
+
+  /* ===== 관리부 공지사항 게시판 (공지사항 · 직원열람용, 이미지·파일 첨부) ===== */
+  var NB = { ok: true, loaded: false, posts: [], cat: 'n', kind: '', q: '', view: 'list', cur: null, lim: 15, arm: false };
+  var NKINDS = [['all', '전체 공지사항', 'nk1'], ['woo', '사우회 공지사항', 'nk2'], ['pro', '전문서적 업무 알림', 'nk3'], ['adm', '관리부 업무 알림', 'nk4']];
+  var NMAX = 5, NBYTES = 10 * 1024 * 1024;
+  function nKindOf(k) { return NKINDS.filter(function (x) { return x[0] === k; })[0]; }
+  function nBadge(p) { if (p.cat === 's') return h('span', { class: 'nb-bd nk5', text: '직원열람용' }); var k = nKindOf(p.kind) || NKINDS[0]; return h('span', { class: 'nb-bd ' + k[2], text: k[1] }); }
+  function nUrl(f) { return SB_URL + '/storage/v1/object/public/board-files/' + f.path; }
+  function nIsImg(f) { return /^image\//.test(f.type || ''); }
+  function nDate(iso) { var d = new Date(iso); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); }
+  function nIsNew(p) { return Date.now() - new Date(p.created_at).getTime() < 3 * 86400000; }
+  function nGet(id) { return NB.posts.filter(function (p) { return p.id === id; })[0] || null; }
+  function nFilter(cat, kind, q) {
+    q = (q || '').toLowerCase();
+    return NB.posts.filter(function (p) { return p.cat === cat && (!kind || p.kind === kind) && (!q || (p.title + ' ' + p.body + ' ' + p.author).toLowerCase().indexOf(q) >= 0); })
+      .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.created_at) - new Date(a.created_at); });
+  }
+  function nErr(e) {
+    var m = (e && (e.message || '')) + ' ' + (e && e.code || '');
+    return /does not exist|schema cache|42P01|PGRST205|Bucket not found|upload 404/i.test(m) ? '공지사항 설정(notice_setup.sql)이 아직 실행되지 않았습니다.' : /upload 413|10MB/i.test(m) ? '파일이 너무 큽니다. (파일 1개당 10MB까지)' : '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  function loadNotices() {
+    if (!sb) return Promise.resolve();
+    return sb.from('board_posts').select('*').order('created_at', { ascending: false }).limit(800).then(function (r) {
+      if (r.error) { NB.ok = false; NB.posts = []; } else { NB.ok = true; NB.posts = r.data || []; }
+      NB.loaded = true; nRefreshUi();
+    }, function () { NB.ok = false; NB.loaded = true; nRefreshUi(); });
+  }
+  function nRefreshUi() {
+    var old = $('nbBoard'); if (old && old.parentNode) old.parentNode.replaceChild(renderNotices(), old);
+    if (!$('nbm').hidden && NB.view === 'list') renderNbModal();
+  }
+  function nRow(p) {
+    var f = p.files || [], im = f.filter(nIsImg).length, fl = f.length - im;
+    return h('button', { type: 'button', class: 'nb-row', onclick: function () { openNb('read', p.id); } },
+      h('span', { class: 'nb-pin', text: p.pinned ? '📌' : '' }), nBadge(p),
+      h('span', { class: 'nb-t' }, p.title, nIsNew(p) ? h('em', { class: 'nb-new', text: 'N' }) : null),
+      h('span', { class: 'nb-att', text: (im ? '🖼️' + (im > 1 ? im : '') + ' ' : '') + (fl ? '📎' + fl : '') }),
+      h('span', { class: 'nb-m', text: (p.author || '') + ' · ' + nDate(p.created_at).slice(5) }));
+  }
+  function nTabs(after) {
+    var cnt = { n: 0, s: 0 }; NB.posts.forEach(function (p) { cnt[p.cat] = (cnt[p.cat] || 0) + 1; });
+    var tabs = h('div', { class: 'nb-tabs' }, [['n', '📢 공지사항'], ['s', '📁 직원열람용']].map(function (t) {
+      return h('button', { type: 'button', class: 'nb-tab' + (NB.cat === t[0] ? ' on' : ''), onclick: function () { NB.cat = t[0]; NB.kind = ''; NB.lim = 15; after(); } }, t[1], h('i', { text: String(cnt[t[0]] || 0) }));
+    }));
+    var chips = null;
+    if (NB.cat === 'n') chips = h('div', { class: 'nb-chips' }, [['', '전체 보기']].concat(NKINDS.map(function (k) { return [k[0], k[1]]; })).map(function (c) {
+      return h('button', { type: 'button', class: 'nb-chip' + (NB.kind === c[0] ? ' on' : ''), onclick: function () { NB.kind = c[0]; NB.lim = 15; after(); } }, c[1]);
+    }));
+    return [tabs, chips];
+  }
+  function renderNotices() {
+    var sec = h('section', { class: 'nb-card', id: 'nbBoard', 'aria-label': '관리부 공지사항' });
+    sec.appendChild(h('div', { class: 'nb-h' }, h('span', { class: 'nb-ico', 'aria-hidden': 'true', text: '📢' }), h('div', null, h('h2', { text: '관리부 공지사항' }), h('p', { text: '공지와 직원 열람 자료를 한곳에서 확인하세요' })),
+      h('div', { class: 'nb-go' }, h('button', { type: 'button', class: 'nb-btn', text: '✏️ 글쓰기', onclick: function () { openNb('form', null); } }), h('button', { type: 'button', class: 'nb-btn ghost', text: '전체 보기 ›', onclick: function () { openNb('list', null); } }))));
+    if (!NB.loaded) { sec.appendChild(h('div', { class: 'nb-empty', text: '불러오는 중…' })); return sec; }
+    if (!NB.ok) { sec.appendChild(h('div', { class: 'nb-empty' }, '공지사항 게시판을 처음 켜려면 Supabase SQL Editor에서 ', h('b', { text: 'notice_setup.sql' }), ' 을 한 번 실행하세요.')); return sec; }
+    nTabs(nRefreshUi).forEach(function (x) { if (x) sec.appendChild(x); });
+    var L = nFilter(NB.cat, NB.kind, ''), list = h('div', { class: 'nb-list' });
+    if (!L.length) list.appendChild(h('div', { class: 'nb-empty', text: '☕ 등록된 글이 없어요' }));
+    L.slice(0, 5).forEach(function (p) { list.appendChild(nRow(p)); });
+    sec.appendChild(list);
+    if (L.length > 5) sec.appendChild(h('div', { class: 'nb-foot' }, h('button', { type: 'button', class: 'bd-b', text: '글 ' + (L.length - 5) + '개 더 보기 ›', onclick: function () { openNb('list', null); } })));
+    return sec;
+  }
+  function openNb(view, id) { NB.view = view; NB.cur = id || null; NB.arm = false; $('nbm').hidden = false; renderNbModal(); $('nbSheet').scrollTop = 0; }
+  function closeNb() { $('nbm').hidden = true; }
+  function renderNbModal() {
+    var box = $('nbSheet'), sc = box.scrollTop, qf = document.activeElement && document.activeElement.id === 'nbQ', pos = qf ? document.activeElement.selectionStart : 0;
+    box.textContent = '';
+    var head = NB.view === 'form' ? (NB.cur ? '✏️ 글 수정' : '✏️ 새 글 쓰기') : NB.view === 'read' ? '📢 공지' : '📢 관리부 공지사항';
+    box.appendChild(h('div', { class: 'bd-sh n' }, h('h2', { text: head }), h('button', { type: 'button', class: 'bd-x', 'aria-label': '닫기', text: '✕', onclick: closeNb })));
+    var body = h('div', { class: 'bd-sb' }); box.appendChild(body);
+    if (!NB.ok) { body.appendChild(h('div', { class: 'bd-sentence' }, '공지사항 게시판을 처음 켜려면 Supabase SQL Editor에서 ', h('b', { text: 'notice_setup.sql' }), ' 을 한 번 실행하세요.')); return; }
+    if (NB.view === 'form') { body.appendChild(nForm()); return; }
+    if (NB.view === 'read' && nGet(NB.cur)) { body.appendChild(nRead(nGet(NB.cur))); box.scrollTop = 0; return; }
+    NB.view = 'list';
+    var seg = h('div', { class: 'bd-seg' }, h('button', { type: 'button', class: 'new', text: '✏️ 새 글', onclick: function () { openNb('form', null); } }));
+    body.appendChild(seg);
+    nTabs(renderNbModal).forEach(function (x) { if (x) body.appendChild(x); });
+    var q = h('input', { type: 'search', id: 'nbQ', class: 'bd-q', placeholder: '🔍 제목 · 내용 · 작성자 검색', value: NB.q, style: 'margin-top:10px', oninput: function () { NB.q = q.value; NB.lim = 15; renderNbModal(); } });
+    body.appendChild(q);
+    var L = nFilter(NB.cat, NB.kind, NB.q);
+    body.appendChild(h('div', { class: 'bd-count', text: '총 ' + L.length + '건' }));
+    var list = h('div', { class: 'nb-list', style: 'padding:0' }); body.appendChild(list);
+    if (!L.length) list.appendChild(h('div', { class: 'nb-empty', text: NB.q ? '검색 결과가 없습니다.' : '☕ 등록된 글이 없어요' }));
+    L.slice(0, NB.lim).forEach(function (p) { list.appendChild(nRow(p)); });
+    if (L.length > NB.lim) body.appendChild(h('button', { type: 'button', class: 'bd-b bd-more', text: '더 보기 (' + (L.length - NB.lim) + '건 남음)', onclick: function () { NB.lim += 15; renderNbModal(); } }));
+    box.scrollTop = sc;
+    if (qf) { var qi = $('nbQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (e) { /* 무시 */ } } }
+  }
+  function nRead(p) {
+    var f = p.files || [], imgs = f.filter(nIsImg), oth = f.filter(function (x) { return !nIsImg(x); });
+    var wrap = h('div', { class: 'nb-read' },
+      h('div', null, nBadge(p), p.pinned ? h('span', { class: 'nb-bd', style: 'background:#eee;color:#555;margin-left:6px', text: '📌 고정' }) : null),
+      h('h3', { text: p.title }),
+      h('div', { class: 'nb-meta' }, h('span', { text: '✍️ ' + (p.author || '이름 없음') }), h('span', { text: '🗓 ' + nDate(p.created_at) }), p.updated_at && p.updated_at !== p.created_at && Math.abs(new Date(p.updated_at) - new Date(p.created_at)) > 60000 ? h('span', { text: '(수정됨)' }) : null),
+      h('div', { class: 'nb-body', text: p.body || '' }));
+    if (imgs.length) wrap.appendChild(h('div', { class: 'nb-imgs' }, imgs.map(function (x) { return h('a', { href: nUrl(x), target: '_blank', rel: 'noopener noreferrer', title: x.name }, h('img', { src: nUrl(x), alt: x.name, loading: 'lazy' })); })));
+    if (oth.length) wrap.appendChild(h('div', { class: 'nb-files' }, oth.map(function (x) { return h('a', { class: 'nb-file', href: nUrl(x) + '?download=' + encodeURIComponent(x.name), target: '_blank', rel: 'noopener noreferrer' }, '📎', h('span', { class: 'n', text: x.name }), h('small', { text: fmtSize(x.size || 0) }), h('span', { text: '내려받기' })); })));
+    var del = h('button', { type: 'button', class: 'bd-b del', text: '삭제', onclick: function () {
+      if (!NB.arm) { NB.arm = true; del.textContent = '정말 삭제할까요?'; del.classList.add('arm'); setTimeout(function () { NB.arm = false; del.textContent = '삭제'; del.classList.remove('arm'); }, 3500); return; }
+      sb.from('board_posts').delete().eq('id', p.id).then(function (r) {
+        if (r.error) { toast(nErr(r.error)); return; }
+        nRemoveFiles((p.files || []).map(function (x) { return x.path; }));
+        NB.view = 'list'; NB.cur = null; toast('삭제했습니다.'); loadNotices();
+      });
+    } });
+    wrap.appendChild(h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '← 목록', onclick: function () { openNb('list', null); } }), h('button', { type: 'button', class: 'bd-b', text: '✏️ 수정', onclick: function () { openNb('form', p.id); } }), del));
+    return wrap;
+  }
+  function nRemoveFiles(paths) {
+    if (!paths || !paths.length) return;
+    fetch(SB_URL + '/storage/v1/object/board-files', { method: 'DELETE', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths }) }).catch(function () { /* 무시 */ });
+  }
+  function nPrep(f) {
+    var plain = { blob: f, type: f.type || 'application/octet-stream', name: f.name };
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return Promise.resolve(plain);
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 1600 / Math.max(W, H));
+        if (k === 1 && f.size < 500 * 1024) { URL.revokeObjectURL(url); return res(plain); }
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+        var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { URL.revokeObjectURL(url); if (!b || b.size >= f.size) return res(plain); res({ blob: b, type: 'image/jpeg', name: f.name.replace(/\.[^.]+$/, '') + '.jpg' }); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); res(plain); };
+      im.src = url;
+    });
+  }
+  function nUpload(pr) {
+    if (pr.blob.size > NBYTES) return Promise.reject(new Error('10MB ' + pr.name));
+    var m = /\.([^.]+)$/.exec(pr.name), ext = ((m && m[1]) || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin';
+    var path = Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
+    return fetch(SB_URL + '/storage/v1/object/board-files/' + path, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': pr.type, 'x-upsert': 'false' }, body: pr.blob }).then(function (r) {
+      if (!r.ok) throw new Error('upload ' + r.status);
+      return { name: pr.name, path: path, size: pr.blob.size, type: pr.type };
+    });
+  }
+  function nForm() {
+    var edit = NB.cur ? nGet(NB.cur) : null, dr = edit ? null : DRAFT.get('nb');
+    var cat = edit ? edit.cat : (dr && dr.cat) || NB.cat || 'n', kind = edit ? (edit.kind || 'all') : (dr && dr.kind) || NB.kind || 'all';
+    var keep = edit ? (edit.files || []).slice() : [], add = [];
+    var title = h('input', { type: 'text', maxlength: '150', placeholder: '제목을 입력하세요' }), body = h('textarea', { rows: '8', maxlength: '8000', placeholder: '내용을 입력하세요' }), by = h('input', { type: 'text', maxlength: '20', placeholder: '예) 윤지연 부장' });
+    title.value = edit ? edit.title : (dr && dr.t) || ''; body.value = edit ? edit.body : (dr && dr.b) || ''; by.value = edit ? edit.author : (dr && dr.a) || lastName('nb.author');
+    var pin = h('input', { type: 'checkbox' }); pin.checked = edit ? !!edit.pinned : false;
+    var err = h('div', { class: 'bd-err', role: 'alert' }), fl = h('div', { class: 'nb-files' }), kindBox = h('div', { class: 'bd-fld' });
+    function save() { if (!edit) DRAFT.set('nb', { cat: cat, kind: kind, t: title.value, b: body.value, a: by.value }); }
+    var catBox = h('div', { class: 'bd-checks' }, [['n', '📢 공지사항'], ['s', '📁 직원열람용']].map(function (c) {
+      var r = h('input', { type: 'radio', name: 'nbcat', value: c[0], onchange: function () { cat = c[0]; drawKind(); save(); } }); r.checked = cat === c[0];
+      return h('label', { class: 'bd-ck' }, r, c[1]);
+    }));
+    function drawKind() {
+      kindBox.textContent = ''; kindBox.style.display = cat === 'n' ? '' : 'none';
+      kindBox.appendChild(h('span', { text: '글의 성격' }));
+      kindBox.appendChild(h('div', { class: 'bd-checks' }, NKINDS.map(function (k) {
+        var r = h('input', { type: 'radio', name: 'nbkind', value: k[0], onchange: function () { kind = k[0]; save(); } }); r.checked = kind === k[0];
+        return h('label', { class: 'bd-ck' }, r, k[1]);
+      })));
+    }
+    function drawFiles() {
+      fl.textContent = '';
+      keep.forEach(function (x, i) { fl.appendChild(h('div', { class: 'nb-file ed' }, nIsImg(x) ? '🖼️' : '📎', h('span', { class: 'n', text: x.name }), h('small', { text: fmtSize(x.size || 0) }), h('button', { type: 'button', text: '삭제', onclick: function () { keep.splice(i, 1); drawFiles(); } }))); });
+      add.forEach(function (x, i) { fl.appendChild(h('div', { class: 'nb-file ed' }, /^image\//.test(x.type) ? '🖼️' : '📎', h('span', { class: 'n', text: x.name }), h('small', { text: fmtSize(x.size) + ' · 새 파일' }), h('button', { type: 'button', text: '삭제', onclick: function () { add.splice(i, 1); drawFiles(); } }))); });
+    }
+    function addFiles(list) {
+      err.textContent = '';
+      Array.prototype.forEach.call(list, function (f) {
+        if (keep.length + add.length >= NMAX) { err.textContent = '파일은 글당 최대 ' + NMAX + '개까지 올릴 수 있습니다.'; return; }
+        var img = /^image\/(jpeg|png|webp)$/.test(f.type);
+        if (f.size > (img ? 40 * 1024 * 1024 : NBYTES)) { err.textContent = '「' + f.name + '」은(는) 너무 큽니다. (파일 1개당 10MB까지)'; return; }
+        add.push(f);
+      });
+      drawFiles();
+    }
+    var inp = h('input', { type: 'file', multiple: true, accept: 'image/*,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip', onchange: function () { addFiles(inp.files); inp.value = ''; } });
+    var drop = h('label', { class: 'nb-drop' }, inp, h('b', { text: '🖼️ 이미지' }), ' 또는 ', h('b', { text: '📎 파일' }), '을 끌어다 놓거나 눌러서 선택', h('br'), '이미지는 자동으로 용량을 줄여 올립니다 · 파일은 1개당 10MB, 글당 최대 ' + NMAX + '개');
+    ['dragover', 'dragenter'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+    drawKind(); drawFiles();
+    var sub = h('button', { type: 'submit', class: 'bd-b pri', text: edit ? '수정 저장' : '등록하기' });
+    var form = h('form', { autocomplete: 'off' },
+      h('div', { class: 'bd-fld' }, h('span', { text: '게시판' }), catBox), kindBox,
+      fld('제목', title), fld('내용', body), h('div', { class: 'bd-fld' }, h('span', { text: '이미지 · 파일 첨부' }), drop, fl),
+      fld('작성자', by), h('label', { class: 'bd-ck', style: 'margin-bottom:12px' }, pin, '📌 상단에 고정'), err,
+      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { if (!edit) DRAFT.clear('nb'); openNb(edit ? 'read' : 'list', edit ? edit.id : null); } }), sub));
+    ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, save); });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!title.value.trim()) { err.textContent = '제목을 입력해 주세요.'; title.focus(); return; }
+      if (!by.value.trim()) { err.textContent = '작성자 이름을 입력해 주세요.'; by.focus(); return; }
+      err.textContent = ''; sub.disabled = true; sub.textContent = add.length ? '올리는 중…' : '저장 중…';
+      var uploaded = [];
+      add.reduce(function (pr, f) { return pr.then(function () { return nPrep(f).then(nUpload).then(function (m) { uploaded.push(m); }); }); }, Promise.resolve()).then(function () {
+        var row = { cat: cat, kind: cat === 'n' ? kind : '', title: title.value.trim(), body: body.value.trim(), author: by.value.trim(), pinned: pin.checked, files: keep.concat(uploaded) };
+        if (edit) { row.updated_at = new Date().toISOString(); return sb.from('board_posts').update(row).eq('id', edit.id); }
+        return sb.from('board_posts').insert(row);
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        if (edit) nRemoveFiles((edit.files || []).filter(function (x) { return !keep.some(function (k) { return k.path === x.path; }); }).map(function (x) { return x.path; }));
+        try { localStorage.setItem('nb.author', by.value.trim()); } catch (e) { /* 무시 */ }
+        if (!edit) DRAFT.clear('nb');
+        NB.cat = cat; NB.kind = ''; NB.view = 'list'; closeNb(); toast(edit ? '✅ 수정되었습니다.' : '✅ 공지가 등록되었습니다.', 4000); loadNotices();
+      }).catch(function (e) {
+        nRemoveFiles(uploaded.map(function (x) { return x.path; }));
+        err.textContent = nErr(e); sub.disabled = false; sub.textContent = edit ? '수정 저장' : '등록하기';
+      });
+    });
+    return form;
+  }
 
   /* ===== 게시판: 증정도서 신청 · 잔여 인지 확인 요청 ===== */
   var BRD = { g: [], s: [], ok: true, loaded: false, k: 'g', view: 'list', f: 'wait', q: '', limit: 15, open: {}, arm: null };
