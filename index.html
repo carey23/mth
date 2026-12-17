@@ -829,13 +829,12 @@ body[data-screen="dept"] #dept { display: block; }
     <p>발주·출간 일정, 담당자·조판자 배정, 인쇄부수 이력까지 한 곳에서.</p>
     <span class="go">들어가기 <b>→</b></span>
   </a>
-  <a class="hub-card mkt" href="#sales">
+  <a class="hub-card mkt" href="sales/">
     <i class="orb"></i><i class="orb o2"></i>
     <span class="ico" aria-hidden="true">📈</span>
     <span class="eyebrow">Sales &amp; Marketing</span>
     <h2>영업마케팅부<span>월간계획표</span></h2>
     <p>영업·마케팅 월간 일정을 정리하는 공간입니다.</p>
-    <span class="soon">세부 내용 준비 중</span>
     <span class="go">들어가기 <b>→</b></span>
   </a>
   <a class="hub-card mgt" href="#mgmt">
@@ -1682,6 +1681,7 @@ body[data-screen="dept"] #dept { display: block; }
     try { s = location.hash.slice(1); } catch (e) { s = ''; }
     var entered = false;
     try { entered = sessionStorage.getItem('mth.entered') === '1'; } catch (e) { entered = false; }
+    if (s === 'sales') { location.replace('sales/'); return; }
     var sc = (s === '' || s === 'hub') ? 'hub' : (s === 'sales' ? 'sales' : s === 'mgmt' ? 'mgmt' : (s === 'admin' || s === 'logi' || s === 'adminlog') ? 'dept' : 'pub');
     if ((sc === 'pub' || sc === 'dept' || sc === 'mgmt') && !entered) sc = 'hub';
     if (sc === 'dept') { DEPT.dept = s === 'logi' ? 'logi' : 'admin'; DEPT.tab = s === 'adminlog' ? 'log' : 'month'; }
