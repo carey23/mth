@@ -2280,7 +2280,6 @@ body[data-screen="dept"] #dept { display: block; }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cf').hidden) closeCf(); });
     $('edCancel').addEventListener('click', closeEditor);
     $('edDel').addEventListener('click', deleteEditor);
-    $('ed').addEventListener('mousedown', function (e) { if (e.target === $('ed')) closeEditor(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ed').hidden) closeEditor(); });
     window.addEventListener('hashchange', function () { route(); if (document.body.dataset.screen === 'pub') { fromHash(); render(); } });
     window.addEventListener('pagehide', flushNote);
@@ -2928,6 +2927,7 @@ body[data-screen="dept"] #dept { display: block; }
     var last = ''; try { last = localStorage.getItem('room.booker') || ''; } catch (e) { last = ''; }
     $('rmBooker').value = r ? r.booker || '' : last;
     $('rmNote').value = r ? r.note || '' : '';
+    var drR = r ? null : DRAFT.get('rm'); if (drR) { $('rmTitle').value = drR.t || ''; $('rmNote').value = drR.n || ''; }
     $('rmErr').textContent = '';
     $('rmRep').value = '';
     $('rmRepBox').hidden = !!r;
@@ -2972,7 +2972,7 @@ body[data-screen="dept"] #dept { display: block; }
     q.then(function (r) {
       if (r.error) { err.textContent = roomErr(r.error); return; }
       try { if (booker) localStorage.setItem('room.booker', booker); } catch (e) { /* 무시 */ }
-      $('rm').hidden = true;
+      DRAFT.clear('rm'); $('rm').hidden = true;
       room.day = day;
       toast(rmId ? '예약을 수정했습니다.' : (rep ? payload.length + '건 예약했습니다.' + (skipped ? ' (겹치는 ' + skipped + '건 제외)' : '') : '예약했습니다.'));
       loadRoom();
@@ -3006,9 +3006,9 @@ body[data-screen="dept"] #dept { display: block; }
     room.day = dstr(new Date());
     $('rPill').addEventListener('click', function () { toggleRoom(); });
     $('rmForm').addEventListener('submit', saveRoom);
-    $('rmCancel').addEventListener('click', function () { $('rm').hidden = true; });
+    $('rmForm').addEventListener('input', function () { if (rmId == null) DRAFT.set('rm', { t: $('rmTitle').value, n: $('rmNote').value }); });
+    $('rmCancel').addEventListener('click', function () { DRAFT.clear('rm'); $('rm').hidden = true; });
     $('rmDel').addEventListener('click', delRoom);
-    $('rm').addEventListener('click', function (e) { if (e.target === $('rm')) $('rm').hidden = true; });
     renderRoomPill();
     setInterval(function () { renderRoomPill(); if (room.open && room.day === dstr(new Date())) renderRoomPanel(); }, 60000);
     try {
@@ -3114,6 +3114,7 @@ body[data-screen="dept"] #dept { display: block; }
     var last = ''; try { last = localStorage.getItem('dept.owner') || ''; } catch (x) { last = ''; }
     $('dmOwner').value = e ? e.owner || '' : last;
     $('dmNote').value = e ? e.note || '' : '';
+    var drD = e ? null : DRAFT.get('dm'); if (drD) { $('dmTitle').value = drD.t || ''; $('dmNote').value = drD.n || ''; }
     $('dmErr').textContent = '';
     var del = $('dmDel'); del.hidden = !e; del.textContent = '삭제'; del.classList.remove('arm');
     var names = {}; DEPT.ev.forEach(function (x) { if (x.owner) names[x.owner] = 1; });
@@ -3131,7 +3132,7 @@ body[data-screen="dept"] #dept { display: block; }
     q.then(function (r) {
       if (r.error) { err.textContent = dLoadErr(r.error); return; }
       try { if (owner) localStorage.setItem('dept.owner', owner); } catch (x) { /* 무시 */ }
-      $('dm').hidden = true; var d = dparse(day); DEPT.sel = day; DEPT.y = d.getFullYear(); DEPT.m = d.getMonth() + 1;
+      DRAFT.clear('dm'); $('dm').hidden = true; var d = dparse(day); DEPT.sel = day; DEPT.y = d.getFullYear(); DEPT.m = d.getMonth() + 1;
       toast(dmId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'); loadDept();
     }, function (e) { err.textContent = dLoadErr(e); });
   }
@@ -3228,6 +3229,7 @@ body[data-screen="dept"] #dept { display: block; }
     $('dkTime').value = t ? t.t || '' : '';
     $('dkStatus').value = t ? t.status : 'ing';
     $('dkTitle').value = t ? t.title : '';
+    var drK = t ? null : DRAFT.get('dk'); if (drK) $('dkTitle').value = drK.t || '';
     var cs = $('dkCat'); cs.textContent = ''; cs.appendChild(h('option', { value: '', text: '(분류 없음)' }));
     DCATS.admin.forEach(function (c) { cs.appendChild(h('option', { value: c[0], text: c[0] })); });
     cs.value = t ? t.category || '' : '';
@@ -3250,7 +3252,7 @@ body[data-screen="dept"] #dept { display: block; }
     q.then(function (r) {
       if (r.error) { err.textContent = dLoadErr(r.error); return; }
       try { if (author) localStorage.setItem('dept.author', author); } catch (x) { /* 무시 */ }
-      $('dk').hidden = true; DEPT.logSel = day; toast(dkId ? '업무를 수정했습니다.' : '업무를 추가했습니다.'); loadDept();
+      DRAFT.clear('dk'); $('dk').hidden = true; DEPT.logSel = day; toast(dkId ? '업무를 수정했습니다.' : '업무를 추가했습니다.'); loadDept();
     }, function (e) { err.textContent = dLoadErr(e); });
   }
   function delDeptTask() {
@@ -3263,15 +3265,15 @@ body[data-screen="dept"] #dept { display: block; }
   }
   function initDept() {
     $('dmForm').addEventListener('submit', saveDeptEvent);
-    $('dmCancel').addEventListener('click', function () { $('dm').hidden = true; });
+    $('dmForm').addEventListener('input', function () { if (dmId == null) DRAFT.set('dm', { t: $('dmTitle').value, n: $('dmNote').value }); });
+    $('dmCancel').addEventListener('click', function () { DRAFT.clear('dm'); $('dm').hidden = true; });
     $('dmDel').addEventListener('click', delDeptEvent);
-    $('dm').addEventListener('click', function (e) { if (e.target === $('dm')) $('dm').hidden = true; });
-    $('bm').addEventListener('click', function (e) { if (e.target === $('bm')) closeBoard(); });
+    $('bm').addEventListener('click', function (e) { if (e.target === $('bm') && BRD.view !== 'new' && !bTyped()) closeBoard(); });
     $('dkForm').addEventListener('submit', saveDeptTask);
-    $('dkCancel').addEventListener('click', function () { $('dk').hidden = true; });
+    $('dkForm').addEventListener('input', function () { if (dkId == null) DRAFT.set('dk', { t: $('dkTitle').value }); });
+    $('dkCancel').addEventListener('click', function () { DRAFT.clear('dk'); $('dk').hidden = true; });
     $('dkDel').addEventListener('click', delDeptTask);
-    $('dk').addEventListener('click', function (e) { if (e.target === $('dk')) $('dk').hidden = true; });
-    setInterval(function () { if (!document.hidden && document.body.dataset.screen === 'dept' && $('dm').hidden && $('dk').hidden && !(document.activeElement && document.activeElement.tagName === 'TEXTAREA')) loadDept(); }, 30000);
+    setInterval(function () { if (!document.hidden && document.body.dataset.screen === 'dept' && $('dm').hidden && $('dk').hidden && $('bm').hidden && $('rm').hidden && !(document.activeElement && document.activeElement.tagName === 'TEXTAREA')) loadDept(); }, 30000);
     try {
       sb.channel('dept-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'dept_events' }, function () { if (document.body.dataset.screen === 'dept') loadDept(); })
@@ -3281,6 +3283,33 @@ body[data-screen="dept"] #dept { display: block; }
         .subscribe();
     } catch (e) { /* 무시 */ }
   }
+
+
+  /* ===== 입력 보호: 실수로 창이 닫히거나 새로고침돼도 입력값을 지키는 장치 ===== */
+  var DRAFT = {
+    get: function (k) { try { return JSON.parse(sessionStorage.getItem('draft.' + k) || 'null'); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem('draft.' + k, JSON.stringify(v)); } catch (e) { /* 무시 */ } },
+    clear: function (k) { try { sessionStorage.removeItem('draft.' + k); } catch (e) { /* 무시 */ } }
+  };
+  function formFields(form) { return Array.prototype.filter.call(form.elements, function (el) { return (el.tagName === 'INPUT' && el.type !== 'submit' && el.type !== 'button') || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'; }); }
+  function draftBind(form, key) {
+    var f = formFields(form), d = DRAFT.get(key);
+    if (d && d.v && d.v.length === f.length) {
+      f.forEach(function (el, i) { if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!d.c[i]; else el.value = d.v[i]; try { el.dispatchEvent(new Event('change')); } catch (e) { /* 무시 */ } });
+    }
+    var save = function () { DRAFT.set(key, { v: f.map(function (el) { return el.value; }), c: f.map(function (el) { return !!el.checked; }) }); };
+    form.addEventListener('input', save); form.addEventListener('change', save);
+  }
+  (function () {
+    var downT = null;
+    document.addEventListener('pointerdown', function (e) { downT = e.target; }, true);
+    document.addEventListener('mousedown', function (e) { downT = e.target; }, true);
+    /* 창 안에서 누른 채 바깥에서 놓았을 때(드래그가 살짝 벗어난 경우) 창이 닫히지 않게 한다 */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('modal') && downT !== t) e.stopPropagation();
+    }, true);
+  })();
 
   /* ===== 게시판: 증정도서 신청 · 잔여 인지 확인 요청 ===== */
   var BRD = { g: [], s: [], ok: true, loaded: false, k: 'g', view: 'list', f: 'wait', q: '', limit: 15, open: {}, arm: null };
@@ -3317,7 +3346,11 @@ body[data-screen="dept"] #dept { display: block; }
     if (document.body.dataset.screen !== 'dept') return;
     var old = $('bdBoards');
     if (old && old.parentNode) old.parentNode.replaceChild(renderBoards(), old);
-    if (!$('bm').hidden) renderBoardModal(true);
+    if (!$('bm').hidden && BRD.view !== 'new' && !bTyped()) renderBoardModal(true);
+  }
+  function bTyped() {
+    var box = $('bmSheet'); if (!box) return false;
+    return Array.prototype.some.call(box.querySelectorAll('input, textarea'), function (el) { return el.id !== 'bdQ' && el.type !== 'checkbox' && el.value && el.value.trim() !== ''; });
   }
   function renderBoards() {
     var wrap = h('section', { class: 'bd-boards', id: 'bdBoards', 'aria-label': '게시판' });
@@ -3477,7 +3510,8 @@ body[data-screen="dept"] #dept { display: block; }
       fld('받는 사람 이름 (선택)', rname), fld('보낼 주소', addr),
       h('div', { class: 'bd-f2' }, fld('신청자', req), fld('처리자 (알고 있으면 미리 입력, 비워도 됨)', by)),
       err,
-      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '신청하기' })));
+      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('gift'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '신청하기' })));
+    draftBind(form, 'gift');
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var ps = boxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -3491,7 +3525,7 @@ body[data-screen="dept"] #dept { display: block; }
       sb.from('gift_requests').insert({ purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: u, qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
-        BRD.view = 'list'; BRD.f = 'wait'; toast('증정도서를 신청했습니다.'); loadBoards();
+        DRAFT.clear('gift'); BRD.view = 'list'; BRD.f = 'wait'; toast('증정도서를 신청했습니다.'); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
     });
     return form;
@@ -3502,7 +3536,8 @@ body[data-screen="dept"] #dept { display: block; }
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-sentence' }, '📌 아래 도서의 ', h('b', { text: '잔여 인지(도장) 수량 확인' }), '을 요청합니다. 확인 후 이 게시판에 몇 장 남았는지 답변이 달립니다.'),
       h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)), fld('도서 URL (선택)', url), fld('기타 내용 (직접 기입)', etc), fld('요청자', req), err,
-      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '요청하기' })));
+      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('stamp'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '요청하기' })));
+    draftBind(form, 'stamp');
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!title.value.trim()) { err.textContent = '도서명을 입력해 주세요.'; title.focus(); return; }
@@ -3512,7 +3547,7 @@ body[data-screen="dept"] #dept { display: block; }
       sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: u, etc: etc.value.trim(), requester: req.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
-        BRD.view = 'list'; BRD.f = 'wait'; toast('잔여 인지 확인을 요청했습니다.'); loadBoards();
+        DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; toast('잔여 인지 확인을 요청했습니다.'); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
     });
     return form;
