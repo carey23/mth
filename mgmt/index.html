@@ -814,6 +814,33 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-more { display: block; width: 100%; margin-top: 10px; text-align: center; }
 .bd-stamp { right: 110px; bottom: 14px; }
 @media (max-width: 640px) { .bd-rh { grid-template-columns: auto 1fr auto auto; } .bd-rw { display: none; } .bd-rb { padding-left: 14px; } .bd-remain { display: none; } }
+/* ---- 게시판 글씨 키움 (가독성) ---- */
+.bd-sheet { max-width: 840px; }
+.bd-sh h2 { font-size: 23px; }
+.bd-h h2 { font-size: 23px; } .bd-h p { font-size: 14.5px; } .bd-badge { font-size: 15px; padding: 7px 15px; }
+.bd-mi { font-size: 15.5px; } .bd-chip { font-size: 13px; } .bd-empty { font-size: 15px; }
+.bd-f button { font-size: 16px; padding: 11px 20px; }
+.bd-seg button { font-size: 15.5px; padding: 8px 17px; } .bd-count { font-size: 14.5px; }
+.bd-q { font-size: 16px; padding: 11px 14px; }
+.bd-rh { font-size: 16px; padding: 13px 14px; }
+.bd-rt b { font-size: 18px; } .bd-rt small { font-size: 15px; } .bd-rw { font-size: 14.5px; }
+.bd-rh .bd-st, .bd-st { font-size: 14px; padding: 4px 12px; } .bd-remain { font-size: 15px; } .bd-chev { font-size: 12px; }
+.bd-dot { width: 12px; height: 12px; }
+.bd-tag { font-size: 14px; padding: 3px 11px; }
+.bd-row .ti { font-size: 18px; }
+.bd-meta { font-size: 15.5px; line-height: 1.75; margin-top: 7px; }
+.bd-link { font-size: 16px; } .bd-link small { font-size: 13.5px; }
+.bd-a1 { font-size: 14.5px; } .bd-a2 { font-size: 18px; } .bd-a2 b { font-size: 24px; } .bd-a3 { font-size: 15px; }
+.bd-b { font-size: 16px; padding: 10px 19px; }
+.bd-act input, .bd-replyrow input { font-size: 16px !important; padding: 9px 12px; }
+.bd-replyrow input[type=number] { width: 130px; font-size: 18px !important; }
+.bd-replyrow { font-size: 16px; }
+.bd-fld > span { font-size: 15px; }
+.bd-fld input[type=text], .bd-fld input[type=number], .bd-fld input[type=tel], .bd-fld textarea { font-size: 16.5px; padding: 12px 14px; }
+.bd-ck { font-size: 16px; padding: 10px 16px; }
+.bd-sentence { font-size: 15.5px; } .bd-hint { font-size: 14px; } .bd-err { font-size: 15px; }
+.bd-stamp { font-size: 17px; }
+.bd-row.open .bd-rt { flex-wrap: wrap; } .bd-row.open .bd-rt b, .bd-row.open .bd-rt small { white-space: normal; overflow: visible; text-overflow: clip; }
 @media print { .rsec { display: none; } }
 </style>
 </head>
@@ -976,12 +1003,12 @@ body[data-screen="dept"] #dept { display: block; }
   var HUES = [25, 200, 120, 300, 55, 235, 165, 335, 270, 215];
   function hue(name) { var i = dIdx(name); return HUES[i < 0 ? 0 : i]; }
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $('toast');
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
+    toastTimer = setTimeout(function () { t.hidden = true; }, ms || 2800);
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var sb = null;
@@ -1497,7 +1524,7 @@ body[data-screen="dept"] #dept { display: block; }
       sb.from('gift_requests').insert({ purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: u, qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
-        DRAFT.clear('gift'); BRD.view = 'list'; BRD.f = 'wait'; toast('증정도서를 신청했습니다.'); loadBoards();
+        DRAFT.clear('gift'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 증정도서 신청이 완료되었습니다.', 4000); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
     });
     return form;
@@ -1519,7 +1546,7 @@ body[data-screen="dept"] #dept { display: block; }
       sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: u, etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
-        DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; toast('잔여 인지 확인을 요청했습니다.'); loadBoards();
+        DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 잔여 인지 확인 요청이 완료되었습니다.', 4000); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
     });
     return form;
