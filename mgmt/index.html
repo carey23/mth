@@ -732,7 +732,7 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-card.s { background: linear-gradient(135deg, #1e4d3b 0%, #37775a 100%); }
 .bd-card::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, .07); z-index: -1; }
 .bd-h { display: flex; align-items: center; gap: 12px; }
-.bd-ico { font-size: 32px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .3)); }
+.bd-ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .7)); }
 .bd-h h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; color: #fff; }
 .bd-h p { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
 .bd-badge { margin-left: auto; background: #fff; color: #b42318; font-weight: 800; font-size: 13px; padding: 6px 13px; border-radius: 999px; white-space: nowrap; animation: bdpulse 2.4s infinite; }
@@ -1359,7 +1359,7 @@ body[data-screen="dept"] #dept { display: block; }
       var mini = h('div', { class: 'bd-mini' });
       if (!BRD.ok) mini.appendChild(h('div', { class: 'bd-empty', text: 'board_setup.sql을 실행하면 사용할 수 있습니다.' }));
       else if (!BRD.loaded) mini.appendChild(h('div', { class: 'bd-empty', text: '불러오는 중…' }));
-      else if (!pend.length) mini.appendChild(h('div', { class: 'bd-empty', text: BRD[k].length ? '처리 대기 중인 요청이 없습니다.' : '아직 요청이 없습니다.' }));
+      else if (!pend.length) mini.appendChild(h('div', { class: 'bd-empty', text: BRD[k].length ? (k === 'g' ? '👍 모두 처리됐어요!' : '☕ 처리할 요청이 없어요') : '아직 요청이 없어요 🌱' }));
       else {
         pend.slice(0, 3).forEach(function (x) {
           mini.appendChild(h('button', { type: 'button', class: 'bd-mi', onclick: function () { BRD.open[k + x.id] = true; openBoard(k, 'list'); } },
@@ -1371,7 +1371,7 @@ body[data-screen="dept"] #dept { display: block; }
       }
       wrap.appendChild(h('div', { class: 'bd-card ' + k },
         h('div', { class: 'bd-h' }, h('span', { class: 'bd-ico', 'aria-hidden': 'true', text: c[1] }), h('div', null, h('h2', { text: c[2] }), h('p', { text: c[3] })),
-          BRD.ok && BRD.loaded ? h('span', { class: 'bd-badge' + (n ? '' : ' zero'), text: n ? '미처리 ' + n + '건' : '모두 처리 완료 ✓' }) : null),
+          BRD.ok && BRD.loaded ? h('span', { class: 'bd-badge' + (n ? '' : ' zero'), text: n ? '미처리 ' + n + '건' : (k === 'g' ? '모두 처리됐어요! 👍' : '처리할 요청이 없어요 ☕') }) : null),
         mini,
         h('div', { class: 'bd-f' }, h('button', { type: 'button', class: 'go', text: c[4], onclick: function () { openBoard(k, 'new'); } }), h('button', { type: 'button', class: 'all', text: '전체 보기 ›', onclick: function () { openBoard(k, 'list'); } }))));
     });
@@ -1406,7 +1406,7 @@ body[data-screen="dept"] #dept { display: block; }
     L.slice(0, BRD.limit).forEach(function (x) { list.appendChild(bRow(k, x)); });
     body.appendChild(list);
     if (L.length > BRD.limit) body.appendChild(h('button', { type: 'button', class: 'bd-b bd-more', text: '더 보기 (' + (L.length - BRD.limit) + '건 남음)', onclick: function () { BRD.limit += 15; renderBoardModal(true); } }));
-    if (!L.length) body.appendChild(h('div', { class: 'bd-hint', style: 'padding:14px 2px', text: BRD.q ? '검색 결과가 없습니다.' : BRD.f === 'wait' ? '처리 대기 중인 요청이 없습니다. 👍' : '해당하는 항목이 없습니다.' }));
+    if (!L.length) body.appendChild(h('div', { class: 'bd-hint', style: 'padding:14px 2px', text: BRD.q ? '검색 결과가 없습니다.' : BRD.f === 'wait' ? (BRD.k === 'g' ? '👍 모두 처리됐어요!' : '☕ 처리할 요청이 없어요') : '해당하는 항목이 없습니다.' }));
     if (keepScroll) box.scrollTop = sc;
     if (qFocus) { var qq = $('bdQ'); if (qq) { qq.focus(); try { qq.setSelectionRange(qq.value.length, qq.value.length); } catch (e) { /* 무시 */ } } }
   }
@@ -1499,12 +1499,11 @@ body[data-screen="dept"] #dept { display: block; }
       var cb = h('input', { type: 'checkbox', value: p, onchange: function () { otherBox.style.display = boxes[boxes.length - 1].checked ? 'grid' : 'none'; } }); if (i === 0) cb.checked = true;
       checks.appendChild(h('label', { class: 'bd-ck' }, cb, p === '기타' ? '기타 (직접 기입)' : p)); return cb;
     });
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), url = h('input', { type: 'text', maxlength: '500', inputmode: 'url', placeholder: 'https://… (예문사 도서 페이지 또는 온라인 서점 주소)' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = h('input', { type: 'text', maxlength: '20' });
+    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = h('input', { type: 'text', maxlength: '20' });
     var err = h('div', { class: 'bd-err', role: 'alert' });
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-fld' }, h('span', { text: '증정 목적 (해당하는 것을 모두 체크)' }), checks), otherBox,
       h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)),
-      fld('도서 URL (필수 · 어떤 도서인지 정확히 확인하기 위해 필요합니다)', url),
       h('div', { class: 'bd-f2' }, fld('필요 부수', qty), fld('받는 사람 전화번호', tel)),
       fld('받는 사람 이름 (선택)', rname), fld('보낼 주소', addr),
       h('div', { class: 'bd-f2' }, fld('신청자', req), fld('처리자 (알고 있으면 미리 입력, 비워도 됨)', by)),
@@ -1516,12 +1515,9 @@ body[data-screen="dept"] #dept { display: block; }
       var ps = boxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
       if (!ps.length) { err.textContent = '증정 목적을 하나 이상 체크해 주세요.'; return; }
       if (!title.value.trim()) { err.textContent = '도서명을 입력해 주세요.'; title.focus(); return; }
-      var u = normUrl(url.value);
-      if (u === '') { err.textContent = '도서 URL을 입력해 주세요.'; url.focus(); return; }
-      if (u === null) { err.textContent = '도서 URL 형식이 올바르지 않습니다. (예: https://www.yes24.com/…)'; url.focus(); return; }
       if (!req.value.trim()) { err.textContent = '신청자 이름을 입력해 주세요.'; req.focus(); return; }
       var q = Math.max(1, parseInt(qty.value, 10) || 1);
-      sb.from('gift_requests').insert({ purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: u, qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() }).then(function (r) {
+      sb.from('gift_requests').insert({ purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: '', qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
         DRAFT.clear('gift'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 증정도서 신청이 완료되었습니다.', 4000); loadBoards();
