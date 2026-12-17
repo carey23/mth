@@ -820,15 +820,15 @@ body[data-screen="dept"] #dept { display: block; }
 /* ---- 관리부 공지사항 게시판 ---- */
 .g-leave { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 10px 22px; border-radius: 999px; background: linear-gradient(135deg, #5b50d6, #7b6cf2); color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(91, 80, 214, .7); }
 .g-leave:hover { filter: brightness(1.08); }
-.nb-card { --bacc: #c2570c; --bsoft: #fff0e0; background: var(--surface); border: 1px solid #f0d5a8; border-radius: 22px; box-shadow: var(--sh); margin-bottom: 14px; overflow: hidden; }
-.bd-sheet.n { --bacc: #c2570c; --bsoft: #fff0e0; }
-.bd-sh.n { background: linear-gradient(135deg, #9a4208, #d9792b); }
-.nb-h { display: flex; align-items: center; gap: 12px; padding: 15px 20px; background: linear-gradient(135deg, #9a4208, #d9792b); color: #fff; flex-wrap: wrap; }
+.nb-card { --bacc: #2a6592; --bsoft: #e6f1fb; background: var(--surface); border: 1px solid #bcd6ea; border-radius: 22px; box-shadow: var(--sh); margin-bottom: 14px; overflow: hidden; }
+.bd-sheet.n { --bacc: #2a6592; --bsoft: #e6f1fb; }
+.bd-sh.n { background: linear-gradient(135deg, #1f5a8a, #4a93c4); }
+.nb-h { display: flex; align-items: center; gap: 12px; padding: 15px 20px; background: linear-gradient(135deg, #1f5a8a, #4a93c4); color: #fff; flex-wrap: wrap; }
 .nb-ico { font-size: 38px; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .7)); }
 .nb-h h2 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.04em; color: #fff; }
 .nb-h p { margin: 2px 0 0; font-size: 14.5px; color: rgba(255, 255, 255, .85); }
 .nb-go { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-.nb-btn { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: #fff; color: #9a4208; }
+.nb-btn { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: #fff; color: #1f5a8a; }
 .nb-btn.ghost { background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
 .nb-tabs { display: flex; gap: 6px; padding: 12px 18px 0; flex-wrap: wrap; }
 .nb-tab { border: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--muted); padding: 9px 16px; border-radius: 12px 12px 0 0; cursor: pointer; border-bottom: 3px solid transparent; }
@@ -901,7 +901,7 @@ body[data-screen="dept"] #dept { display: block; }
 <main id="dept" aria-label="경영지원본부 업무">
   <div class="g-wrap">
     <header class="g-top"><a class="sb-back" href="#mgmt">← 경영지원본부</a><h1 id="gTitle"></h1><div class="g-subt" id="gSub"></div>
-      <a class="g-leave" href="https://3rdsch.vercel.app/#worker" target="_blank" rel="noopener noreferrer">📅 연차관리표</a>
+      <a class="g-leave" href="https://3rdsch.vercel.app/#leave" target="_blank" rel="noopener noreferrer">📅 연차관리표</a>
       <div class="xoff-card g-off" id="gOff" aria-label="전무님 휴무"></div></header>
     <nav class="g-tabs" id="gTabs"></nav>
     <section id="gBody"></section>
