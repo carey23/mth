@@ -3313,7 +3313,8 @@ body[data-screen="dept"] #dept { display: block; }
 
   /* ===== 게시판: 증정도서 신청 · 잔여 인지 확인 요청 ===== */
   var BRD = { g: [], s: [], ok: true, loaded: false, k: 'g', view: 'list', f: 'wait', q: '', limit: 15, open: {}, arm: null };
-  var GPURP = ['저자 증정', '홍보 및 프로모션', '본사 증정', '기타'];
+  var GPURP = ['저자 증정', '본사 증정', '교재선정용 발송', '서평단 발송', '기타'];
+  var STAMP_DEF = '재쇄 예정이라 남은 수량이 궁금해요';
   function tsFmt(iso) { if (!iso) return ''; var d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function bPend(k) { return BRD[k].filter(function (x) { return !x.done; }).length; }
   function bErr(e) {
@@ -3497,7 +3498,7 @@ body[data-screen="dept"] #dept { display: block; }
   function giftForm() {
     var checks = h('div', { class: 'bd-checks' }), other = h('input', { type: 'text', maxlength: '100', placeholder: '직접 입력' }), otherBox = fld('기타 사유', other); otherBox.style.display = 'none';
     var boxes = GPURP.map(function (p, i) {
-      var cb = h('input', { type: 'checkbox', value: p, onchange: function () { otherBox.style.display = boxes[3].checked ? 'grid' : 'none'; } }); if (i === 0) cb.checked = true;
+      var cb = h('input', { type: 'checkbox', value: p, onchange: function () { otherBox.style.display = boxes[boxes.length - 1].checked ? 'grid' : 'none'; } }); if (i === 0) cb.checked = true;
       checks.appendChild(h('label', { class: 'bd-ck' }, cb, p === '기타' ? '기타 (직접 기입)' : p)); return cb;
     });
     var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), url = h('input', { type: 'text', maxlength: '500', inputmode: 'url', placeholder: 'https://… (예문사 도서 페이지 또는 온라인 서점 주소)' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = h('input', { type: 'text', maxlength: '20' });
@@ -3531,7 +3532,7 @@ body[data-screen="dept"] #dept { display: block; }
     return form;
   }
   function stampForm() {
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), url = h('input', { type: 'text', maxlength: '500', inputmode: 'url', placeholder: 'https://… (선택 · 있으면 도서 확인이 빨라집니다)' }), etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '예) 재쇄 예정이라 남은 수량이 궁금해요' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
+    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), url = h('input', { type: 'text', maxlength: '500', inputmode: 'url', placeholder: 'https://… (선택 · 있으면 도서 확인이 빨라집니다)' }), etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '비워 두면 “' + STAMP_DEF + '”로 접수됩니다' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
     var err = h('div', { class: 'bd-err', role: 'alert' });
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-sentence' }, '📌 아래 도서의 ', h('b', { text: '잔여 인지(도장) 수량 확인' }), '을 요청합니다. 확인 후 이 게시판에 몇 장 남았는지 답변이 달립니다.'),
@@ -3544,7 +3545,7 @@ body[data-screen="dept"] #dept { display: block; }
       var u = normUrl(url.value);
       if (u === null) { err.textContent = '도서 URL 형식이 올바르지 않습니다. (비워 두어도 됩니다)'; url.focus(); return; }
       if (!req.value.trim()) { err.textContent = '요청자 이름을 입력해 주세요.'; req.focus(); return; }
-      sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: u, etc: etc.value.trim(), requester: req.value.trim() }).then(function (r) {
+      sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: u, etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
         DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; toast('잔여 인지 확인을 요청했습니다.'); loadBoards();
