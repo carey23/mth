@@ -1526,20 +1526,18 @@ body[data-screen="dept"] #dept { display: block; }
     return form;
   }
   function stampForm() {
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), url = h('input', { type: 'text', maxlength: '500', inputmode: 'url', placeholder: 'https://… (선택 · 있으면 도서 확인이 빨라집니다)' }), etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '비워 두면 “' + STAMP_DEF + '”로 접수됩니다' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
+    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '비워 두면 “' + STAMP_DEF + '”로 접수됩니다' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
     var err = h('div', { class: 'bd-err', role: 'alert' });
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-sentence' }, '📌 아래 도서의 ', h('b', { text: '잔여 인지(도장) 수량 확인' }), '을 요청합니다. 확인 후 이 게시판에 몇 장 남았는지 답변이 달립니다.'),
-      h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)), fld('도서 URL (선택)', url), fld('기타 내용 (직접 기입)', etc), fld('요청자', req), err,
+      h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)), fld('기타 내용 (직접 기입)', etc), fld('요청자', req), err,
       h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('stamp'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '요청하기' })));
     draftBind(form, 'stamp');
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!title.value.trim()) { err.textContent = '도서명을 입력해 주세요.'; title.focus(); return; }
-      var u = normUrl(url.value);
-      if (u === null) { err.textContent = '도서 URL 형식이 올바르지 않습니다. (비워 두어도 됩니다)'; url.focus(); return; }
       if (!req.value.trim()) { err.textContent = '요청자 이름을 입력해 주세요.'; req.focus(); return; }
-      sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: u, etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }).then(function (r) {
+      sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: '', etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
         DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 잔여 인지 확인 요청이 완료되었습니다.', 4000); loadBoards();
