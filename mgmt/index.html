@@ -737,9 +737,12 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, .7)); }
 .bd-h h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; color: #fff; }
 .bd-h p { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
-.bd-badge { margin-left: auto; background: #fff; color: #b42318; font-weight: 800; font-size: 13px; padding: 6px 13px; border-radius: 999px; white-space: nowrap; animation: bdpulse 2.4s infinite; }
-.bd-badge.zero { color: #17744c; animation: none; }
-@keyframes bdpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.bd-badge { position: relative; margin-left: auto; background: #fff; color: #b42318; font-weight: 800; font-size: 13px; padding: 6px 13px; border-radius: 999px; white-space: nowrap; }
+.bd-badge:not(.zero)::before, .bd-badge:not(.zero)::after { content: ''; position: absolute; inset: 0; border-radius: 999px; border: 2px solid #fff; opacity: 0; pointer-events: none; animation: bdring 1.8s infinite; }
+.bd-badge:not(.zero)::after { animation-delay: .9s; }
+.bd-badge.zero { color: #17744c; }
+@keyframes bdring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.7, 1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bd-badge::before, .bd-badge::after { animation: none !important; display: none; } }
 .bd-mini { display: grid; gap: 6px; }
 .bd-mi { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; padding: 7px 11px; font-size: 13px; cursor: pointer; text-align: left; color: #fff; font: inherit; }
 .bd-mi:hover { background: rgba(255, 255, 255, .2); }
@@ -1670,7 +1673,7 @@ body[data-screen="dept"] #dept { display: block; }
       }
       wrap.appendChild(h('div', { class: 'bd-card ' + k },
         h('div', { class: 'bd-h' }, h('span', { class: 'bd-ico', 'aria-hidden': 'true', text: c[1] }), h('div', null, h('h2', { text: c[2] }), h('p', { text: c[3] })),
-          BRD.ok && BRD.loaded ? h('span', { class: 'bd-badge' + (n ? '' : ' zero'), text: n ? '미처리 ' + n + '건' : (k === 'g' ? '모두 처리됐어요! 👍' : '처리할 요청이 없어요 ☕') }) : null),
+          BRD.ok && BRD.loaded ? h('span', { class: 'bd-badge' + (n ? '' : ' zero'), text: n ? (k === 'g' ? '🙏 처리해 주세요! ' : '🙏 답변해 주세요! ') + n + '건' : (k === 'g' ? '모두 처리됐어요! 👍' : '처리할 요청이 없어요 ☕') }) : null),
         mini,
         h('div', { class: 'bd-f' }, h('button', { type: 'button', class: 'go', text: c[4], onclick: function () { openBoard(k, 'new'); } }), h('button', { type: 'button', class: 'all', text: '전체 보기 ›', onclick: function () { openBoard(k, 'list'); } }))));
     });
