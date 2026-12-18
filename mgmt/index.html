@@ -774,6 +774,7 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-mask { letter-spacing: .1em; }
 .bd-stamp { position: absolute; right: 92px; bottom: 12px; transform: rotate(-8deg); border: 3px solid #17a35e; color: #17a35e; font-weight: 900; letter-spacing: .1em; padding: 2px 12px; border-radius: 8px; font-size: 15px; opacity: .9; pointer-events: none; }
 .bd-act { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.bd-act select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 .bd-act input { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; width: 130px; background: var(--surface); color: var(--ink); font: inherit; }
 .bd-b { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
 .bd-b.ok { background: #17a35e; border-color: #17a35e; color: #fff; font-weight: 800; } .bd-b.pri { background: var(--bacc, #1f2f6b); border-color: var(--bacc, #1f2f6b); color: #fff; font-weight: 800; }
@@ -1752,10 +1753,10 @@ body[data-screen="dept"] #dept { display: block; }
     if (x.done) act.appendChild(h('button', { type: 'button', class: 'bd-b', text: '처리 취소', onclick: function () { bUpdate('gift_requests', x, { done: false, done_at: null }, '처리를 취소했습니다.'); } }));
     else {
       var last = ''; try { last = localStorage.getItem('dept.handler') || ''; } catch (e) { last = ''; }
-      var inp = h('input', { type: 'text', maxlength: '20', placeholder: '처리자 이름', 'aria-label': '처리자', value: x.handler || last });
+      var inp = staffSelect(x.handler || last, '처리자', '처리자 선택');
       act.appendChild(inp);
       act.appendChild(h('button', { type: 'button', class: 'bd-b ok', text: '✔ 처리 완료', onclick: function () {
-        var hd = inp.value.trim(); if (!hd) { toast('처리자 이름을 입력해 주세요.'); inp.focus(); return; }
+        var hd = inp.value.trim(); if (!hd) { toast('처리자를 선택해 주세요.'); inp.focus(); return; }
         try { localStorage.setItem('dept.handler', hd); } catch (e) { /* 무시 */ }
         bUpdate('gift_requests', x, { done: true, done_at: new Date().toISOString(), handler: hd }, '처리 완료로 표시했습니다.');
       } }));
@@ -1790,7 +1791,13 @@ body[data-screen="dept"] #dept { display: block; }
     return b;
   }
   function fld(label, input, extra) { return h('label', { class: 'bd-fld' }, h('span', { text: label }), input, extra || null); }
-  var NB_AUTHORS = ['윤지연 부장', '김하림 차장', '김현정 과장', '김은영 대리']; /* 관리부 공지 작성자 */
+  var NB_AUTHORS = ['윤지연 부장', '김하림 차장', '김현정 과장', '김은영 대리']; /* 관리부 4명: 공지 작성자·게시판 처리자 */
+  function staffSelect(cur, label, blank) {
+    var sel = h('select', { 'aria-label': label });
+    sel.appendChild(h('option', { value: '', text: blank }));
+    NB_AUTHORS.concat(cur && NB_AUTHORS.indexOf(cur) < 0 ? [cur] : []).forEach(function (n) { sel.appendChild(h('option', { value: n, text: n })); });
+    sel.value = cur || ''; return sel;
+  }
   function lastName(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
   function giftForm() {
     var checks = h('div', { class: 'bd-checks' }), other = h('input', { type: 'text', maxlength: '100', placeholder: '직접 입력' }), otherBox = fld('기타 사유', other); otherBox.style.display = 'none';
@@ -1798,14 +1805,14 @@ body[data-screen="dept"] #dept { display: block; }
       var cb = h('input', { type: 'checkbox', value: p, onchange: function () { otherBox.style.display = boxes[boxes.length - 1].checked ? 'grid' : 'none'; } }); if (i === 0) cb.checked = true;
       checks.appendChild(h('label', { class: 'bd-ck' }, cb, p === '기타' ? '기타 (직접 기입)' : p)); return cb;
     });
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = h('input', { type: 'text', maxlength: '20' });
+    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = staffSelect('', '처리자', '미정 (나중에 선택)');
     var err = h('div', { class: 'bd-err', role: 'alert' });
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-fld' }, h('span', { text: '증정 목적 (해당하는 것을 모두 체크)' }), checks), otherBox,
       h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)),
       h('div', { class: 'bd-f2' }, fld('필요 부수', qty), fld('받는 사람 전화번호', tel)),
       fld('받는 사람 이름 (선택)', rname), fld('보낼 주소', addr),
-      h('div', { class: 'bd-f2' }, fld('신청자', req), fld('처리자 (알고 있으면 미리 입력, 비워도 됨)', by)),
+      h('div', { class: 'bd-f2' }, fld('신청자', req), fld('처리자 (선택 안 해도 됨)', by)),
       err,
       h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('gift'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '신청하기' })));
     draftBind(form, 'gift');
