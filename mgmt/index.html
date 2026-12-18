@@ -1736,7 +1736,7 @@ body[data-screen="dept"] #dept { display: block; }
     Object.keys(patch).forEach(function (kk) { x[kk] = patch[kk]; });
     bRefreshUi();
     sb.from(tbl).update(patch).eq('id', x.id).then(function (r) {
-      if (r.error) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(bErr(r.error)); bRefreshUi(); } else toast(msg);
+      if (r.error) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(/handler/.test(r.error.message || '') ? '처리자 칸을 쓰려면 먼저 stamp_handler.sql 을 Supabase에서 실행해야 합니다.' : bErr(r.error), 5000); bRefreshUi(); } else toast(msg);
     }, function (e) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(bErr(e)); bRefreshUi(); });
   }
   function bDelBtn(tbl, x) {
@@ -1781,7 +1781,7 @@ body[data-screen="dept"] #dept { display: block; }
     var meta = h('div', { class: 'bd-meta' });
     if (x.book_url) meta.appendChild(h('div', null, urlLink(x.book_url)));
     if (x.etc) meta.appendChild(h('div', { text: '💬 ' + x.etc }));
-    meta.appendChild(h('div', null, '요청 ', h('b', { text: x.requester || '-' }), ' · ' + tsFmt(x.created_at) + (x.done ? '  |  답변 ' + tsFmt(x.done_at) : '')));
+    meta.appendChild(h('div', null, '요청 ', h('b', { text: x.requester || '-' }), ' · ' + tsFmt(x.created_at) + (x.done ? '  |  답변 ' : ''), x.done && x.handler ? h('b', { text: x.handler }) : null, x.done ? (x.handler ? ' · ' : '') + tsFmt(x.done_at) : ''));
     b.appendChild(meta);
     var act = h('div', { class: 'bd-act' });
     if (x.done) {
@@ -1790,9 +1790,14 @@ body[data-screen="dept"] #dept { display: block; }
     } else {
       var num = h('input', { type: 'number', min: '0', step: '1', placeholder: '잔여 수량', 'aria-label': '잔여 인지 수량' }), note = h('input', { type: 'text', maxlength: '300', placeholder: '비고 (선택) 예) 재쇄 시 추가 필요', 'aria-label': '비고' });
       b.appendChild(h('div', { class: 'bd-reply' }, h('div', { class: 'bd-a1', text: '✍️ 답변하기' }), h('div', { class: 'bd-replyrow' }, h('span', { text: '잔여 인지' }), num, h('span', { text: '장' }), note)));
+      var lastH = ''; try { lastH = localStorage.getItem('dept.handler') || ''; } catch (e) { lastH = ''; }
+      var hsel = staffSelect(x.handler || lastH, '처리자', '처리자 선택');
+      act.appendChild(hsel);
       act.appendChild(h('button', { type: 'button', class: 'bd-b ok', text: '✔ 답변 등록 · 처리 완료', onclick: function () {
         var v = num.value.trim(); if (v === '' || !/^\d+$/.test(v)) { toast('잔여 인지 수량(숫자)을 입력해 주세요.'); num.focus(); return; }
-        bUpdate('stamp_requests', x, { done: true, done_at: new Date().toISOString(), remain: parseInt(v, 10), answer: note.value.trim() }, '답변과 함께 처리 완료로 표시했습니다.');
+        if (!hsel.value) { toast('처리자를 선택해 주세요.'); hsel.focus(); return; }
+        try { localStorage.setItem('dept.handler', hsel.value); } catch (e) { /* 무시 */ }
+        bUpdate('stamp_requests', x, { done: true, done_at: new Date().toISOString(), remain: parseInt(v, 10), answer: note.value.trim(), handler: hsel.value }, '답변과 함께 처리 완료로 표시했습니다.');
       } }));
     }
     act.appendChild(bDelBtn('stamp_requests', x));
