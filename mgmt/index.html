@@ -777,6 +777,12 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-mask { letter-spacing: .1em; }
 .bd-stamp { position: absolute; right: 92px; bottom: 12px; transform: rotate(-8deg); border: 3px solid #17a35e; color: #17a35e; font-weight: 900; letter-spacing: .1em; padding: 2px 12px; border-radius: 8px; font-size: 15px; opacity: .9; pointer-events: none; }
 .bd-act { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.bd-memo { white-space: pre-wrap; word-break: break-word; }
+.bd-bk { display: grid; gap: 10px; }
+.bd-bkrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+.bd-bkrow .bd-x { margin-bottom: 4px; }
+.bd-add { justify-self: start; }
+@media (max-width: 820px) { .bd-bkrow { grid-template-columns: 1fr auto; } .bd-bkrow label:nth-child(2) { grid-column: 1; } }
 .bd-act select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 .bd-act input { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; width: 130px; background: var(--surface); color: var(--ink); font: inherit; }
 .bd-b { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
@@ -1381,7 +1387,7 @@ body[data-screen="dept"] #dept { display: block; }
     if (d && d.v && d.v.length === f.length) {
       f.forEach(function (el, i) { if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!d.c[i]; else el.value = d.v[i]; try { el.dispatchEvent(new Event('change')); } catch (e) { /* 무시 */ } });
     }
-    var save = function () { DRAFT.set(key, { v: f.map(function (el) { return el.value; }), c: f.map(function (el) { return !!el.checked; }) }); };
+    var save = function () { var ff = formFields(form); DRAFT.set(key, { v: ff.map(function (el) { return el.value; }), c: ff.map(function (el) { return !!el.checked; }) }); };
     form.addEventListener('input', save); form.addEventListener('change', save);
   }
   (function () {
@@ -1683,7 +1689,7 @@ body[data-screen="dept"] #dept { display: block; }
   function closeBoard() { $('bm').hidden = true; }
   function bMatch(k, x, q) {
     if (!q) return true; q = q.toLowerCase();
-    return [x.title, x.author, x.requester, x.handler, x.etc, x.answer].some(function (v) { return v && String(v).toLowerCase().indexOf(q) >= 0; });
+    return [x.title, x.author, x.requester, x.handler, x.etc, x.answer, x.memo].some(function (v) { return v && String(v).toLowerCase().indexOf(q) >= 0; });
   }
   function renderBoardModal(keepScroll) {
     var k = BRD.k, g = k === 'g', box = $('bmSheet'), sc = box.scrollTop, qFocus = document.activeElement && document.activeElement.id === 'bdQ';
@@ -1750,6 +1756,7 @@ body[data-screen="dept"] #dept { display: block; }
     if (scrubbed) meta.appendChild(h('div', { text: '🔒 처리 후 30일이 지나 주소·연락처는 삭제되었습니다.' }));
     else if (shown) { meta.appendChild(h('div', null, '📍 ', h('b', { text: x.addr || '-' }))); meta.appendChild(h('div', { text: '📞 ' + (x.rcv_name ? x.rcv_name + ' · ' : '') + (x.tel || '-') })); }
     else meta.appendChild(h('div', null, '📍 ', h('span', { class: 'bd-mask', text: '•••••••••••' }), ' ', h('button', { type: 'button', class: 'bd-b', style: 'padding:2px 10px;font-size:12px', text: '주소·연락처 보기', onclick: function () { BRD.open['g' + x.id + 'a'] = true; renderBoardModal(true); } })));
+    if (x.memo) meta.appendChild(h('div', { class: 'bd-memo', text: '📝 ' + x.memo }));
     meta.appendChild(h('div', null, '신청 ', h('b', { text: x.requester || '-' }), ' · ' + tsFmt(x.created_at) + (x.done ? '  |  처리 ' : ''), x.done ? h('b', { text: x.handler || '-' }) : null, x.done ? ' · ' + tsFmt(x.done_at) : ''));
     b.appendChild(meta);
     var act = h('div', { class: 'bd-act' });
@@ -1808,13 +1815,13 @@ body[data-screen="dept"] #dept { display: block; }
       var cb = h('input', { type: 'checkbox', value: p, onchange: function () { otherBox.style.display = boxes[boxes.length - 1].checked ? 'grid' : 'none'; } }); if (i === 0) cb.checked = true;
       checks.appendChild(h('label', { class: 'bd-ck' }, cb, p === '기타' ? '기타 (직접 기입)' : p)); return cb;
     });
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = staffSelect('', '처리자', '미정 (나중에 선택)');
+    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), qty = h('input', { type: 'number', min: '1', value: '1' }), tel = h('input', { type: 'tel', maxlength: '30', placeholder: '010-0000-0000' }), rname = h('input', { type: 'text', maxlength: '40' }), addr = h('textarea', { rows: '2', maxlength: '300' }), memo = h('textarea', { rows: '3', maxlength: '1000', placeholder: '전달할 말, 요청 사항, 참고 내용을 자유롭게 적어 주세요' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') }), by = staffSelect('', '처리자', '미정 (나중에 선택)');
     var err = h('div', { class: 'bd-err', role: 'alert' });
     var form = h('form', { autocomplete: 'off' },
       h('div', { class: 'bd-fld' }, h('span', { text: '증정 목적 (해당하는 것을 모두 체크)' }), checks), otherBox,
       h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)),
       h('div', { class: 'bd-f2' }, fld('필요 부수', qty), fld('받는 사람 전화번호', tel)),
-      fld('받는 사람 이름 (선택)', rname), fld('보낼 주소', addr),
+      fld('받는 사람 이름 (선택)', rname), fld('보낼 주소', addr), fld('비고 (자유 기입)', memo),
       h('div', { class: 'bd-f2' }, fld('신청자', req), fld('처리자 (선택 안 해도 됨)', by)),
       err,
       h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('gift'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '신청하기' })));
@@ -1826,8 +1833,10 @@ body[data-screen="dept"] #dept { display: block; }
       if (!title.value.trim()) { err.textContent = '도서명을 입력해 주세요.'; title.focus(); return; }
       if (!req.value.trim()) { err.textContent = '신청자 이름을 입력해 주세요.'; req.focus(); return; }
       var q = Math.max(1, parseInt(qty.value, 10) || 1);
-      sb.from('gift_requests').insert({ purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: '', qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() }).then(function (r) {
-        if (r.error) { err.textContent = bErr(r.error); return; }
+      var grow = { purposes: ps, other: ps.indexOf('기타') >= 0 ? other.value.trim() : '', title: title.value.trim(), author: author.value.trim(), book_url: '', qty: q, addr: addr.value.trim(), rcv_name: rname.value.trim(), tel: tel.value.trim(), requester: req.value.trim(), handler: by.value.trim() };
+      if (memo.value.trim()) grow.memo = memo.value.trim();
+      sb.from('gift_requests').insert(grow).then(function (r) {
+        if (r.error) { err.textContent = /memo/.test(r.error.message || '') ? '비고 칸을 쓰려면 먼저 gift_memo.sql 을 Supabase에서 실행해야 합니다. (비고를 비우면 신청은 됩니다)' : bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
         DRAFT.clear('gift'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 증정도서 신청이 완료되었습니다.', 4000); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
@@ -1835,21 +1844,42 @@ body[data-screen="dept"] #dept { display: block; }
     return form;
   }
   function stampForm() {
-    var title = h('input', { type: 'text', maxlength: '150' }), author = h('input', { type: 'text', maxlength: '60' }), etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '비워 두면 “' + STAMP_DEF + '”로 접수됩니다' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
+    var MAXB = 10, rows = [];
+    var etc = h('textarea', { rows: '3', maxlength: '500', placeholder: '비워 두면 “' + STAMP_DEF + '”로 접수됩니다' }), req = h('input', { type: 'text', maxlength: '20', value: lastName('dept.requester') });
     var err = h('div', { class: 'bd-err', role: 'alert' });
+    var list = h('div', { class: 'bd-bk' }), addBtn;
+    function drawRows() {
+      list.textContent = '';
+      rows.forEach(function (r, i) {
+        var line = h('div', { class: 'bd-bkrow' }, fld(i ? '도서명 ' + (i + 1) : '도서명', r.t), fld(i ? '저자 ' + (i + 1) : '저자', r.a));
+        if (rows.length > 1) line.appendChild(h('button', { type: 'button', class: 'bd-b bd-x', text: '✕', 'aria-label': (i + 1) + '번째 도서 빼기', onclick: function () { rows.splice(i, 1); DRAFT.set('stamp_n', rows.length); drawRows(); form.dispatchEvent(new Event('change')); } }));
+        list.appendChild(line);
+      });
+      if (addBtn) { addBtn.style.display = rows.length >= MAXB ? 'none' : ''; addBtn.textContent = '＋ 도서 추가 (' + rows.length + '/' + MAXB + ')'; }
+    }
+    function addRow(focus) {
+      var r = { t: h('input', { type: 'text', maxlength: '150' }), a: h('input', { type: 'text', maxlength: '60' }) }; rows.push(r);
+      if (focus) { drawRows(); DRAFT.set('stamp_n', rows.length); form.dispatchEvent(new Event('change')); r.t.focus(); }
+    }
+    addBtn = h('button', { type: 'button', class: 'bd-b bd-add', onclick: function () { if (rows.length < MAXB) addRow(true); } });
+    var n0 = Math.min(MAXB, Math.max(1, parseInt(DRAFT.get('stamp_n'), 10) || 1));
+    for (var k = 0; k < n0; k++) addRow(false);
+    drawRows();
     var form = h('form', { autocomplete: 'off' },
-      h('div', { class: 'bd-sentence' }, '📌 아래 도서의 ', h('b', { text: '잔여 인지(도장) 수량 확인' }), '을 요청합니다. 확인 후 이 게시판에 몇 장 남았는지 답변이 달립니다.'),
-      h('div', { class: 'bd-f2' }, fld('도서명', title), fld('저자', author)), fld('기타 내용 (직접 기입)', etc), fld('요청자', req), err,
-      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('stamp'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '요청하기' })));
+      h('div', { class: 'bd-sentence' }, '📌 아래 도서의 ', h('b', { text: '잔여 인지(도장) 수량 확인' }), '을 요청합니다. 한 번에 여러 권도 요청할 수 있고, 확인 후 이 게시판에 몇 장 남았는지 도서별로 답변이 달립니다.'),
+      list, addBtn, fld('기타 내용 (직접 기입, 모든 도서에 함께 적용)', etc), fld('요청자', req), err,
+      h('div', { class: 'bd-act' }, h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { DRAFT.clear('stamp'); DRAFT.clear('stamp_n'); BRD.view = 'list'; renderBoardModal(); } }), h('button', { type: 'submit', class: 'bd-b pri', text: '요청하기' })));
     draftBind(form, 'stamp');
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      if (!title.value.trim()) { err.textContent = '도서명을 입력해 주세요.'; title.focus(); return; }
+      var books = rows.filter(function (r) { return r.t.value.trim(); });
+      if (!books.length) { err.textContent = '도서명을 입력해 주세요.'; rows[0].t.focus(); return; }
       if (!req.value.trim()) { err.textContent = '요청자 이름을 입력해 주세요.'; req.focus(); return; }
-      sb.from('stamp_requests').insert({ title: title.value.trim(), author: author.value.trim(), book_url: '', etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }).then(function (r) {
+      var payload = books.map(function (r) { return { title: r.t.value.trim(), author: r.a.value.trim(), book_url: '', etc: etc.value.trim() || STAMP_DEF, requester: req.value.trim() }; });
+      sb.from('stamp_requests').insert(payload).then(function (r) {
         if (r.error) { err.textContent = bErr(r.error); return; }
         try { localStorage.setItem('dept.requester', req.value.trim()); } catch (e) { /* 무시 */ }
-        DRAFT.clear('stamp'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 잔여 인지 확인 요청이 완료되었습니다.', 4000); loadBoards();
+        DRAFT.clear('stamp'); DRAFT.clear('stamp_n'); BRD.view = 'list'; BRD.f = 'wait'; closeBoard(); toast('✅ 잔여 인지 확인 요청이 완료되었습니다.' + (payload.length > 1 ? ' (' + payload.length + '권)' : ''), 4000); loadBoards();
       }, function (e) { err.textContent = bErr(e); });
     });
     return form;
