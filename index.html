@@ -483,6 +483,25 @@ fieldset.f { border: 0; margin: 0; padding: 0; }
 .vw-stamps { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); }
 .vw-stamps > div { padding: 8px 12px; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
 .vw-vend { grid-template-columns: repeat(3, 1fr); }
+.vw-notes { max-height: 280px; overflow: auto; }
+.vw-sub2 { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: -4px 0 4px; }
+.hw-drop { border: 2px dashed var(--hair); border-radius: 14px; padding: 16px 14px; text-align: center; display: flex; flex-direction: column; gap: 4px; cursor: pointer; background: var(--bg); transition: border-color .15s, background .15s; }
+.hw-drop b { font-size: 15px; } .hw-drop span { font-size: 13px; color: var(--muted, #666); } .hw-drop small { font-size: 12px; color: #2f7d57; }
+.hw-drop:hover, .hw-drop:focus-visible, .hw-drop.over { border-color: #5b50d6; background: #f0eeff; outline: 0; }
+.hw-drop.busy { opacity: .6; pointer-events: none; }
+.hw-prev { border: 1px solid #c9c3f5; background: #faf9ff; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.hw-prev h4 { margin: 0; font-size: 15px; } .hw-sub { font-size: 13px; color: #555; }
+.hw-warn { background: #fff4e5; border: 1px solid #f3c27a; color: #8a4b00; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.hw-priv { background: #e8f6ee; border: 1px solid #b6e0c8; color: #1f6b46; border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+.hw-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.hw-t td { padding: 5px 6px; border-top: 1px solid #e7e4fb; vertical-align: top; }
+.hw-t td:first-child { width: 28px; } .hw-t td:nth-child(2) { width: 118px; font-weight: 700; color: #444; }
+.hw-t .na { color: #999; } .hw-t .cur { display: block; font-size: 12px; color: #b45309; }
+.hw-t pre { margin: 0; white-space: pre-wrap; font: inherit; max-height: 130px; overflow: auto; }
+.hw-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vw-log details { border: 1px solid var(--hair); border-radius: 10px; margin-bottom: 6px; background: var(--surface); }
+.vw-log summary { cursor: pointer; padding: 7px 12px; font-weight: 700; font-size: 14px; }
+.vw-log pre { margin: 0; padding: 4px 14px 10px; white-space: pre-wrap; font: inherit; font-size: 13.5px; line-height: 1.7; }
 .vw-note { border: 1px solid var(--hair); border-top: 0; padding: 8px 12px; background: var(--surface); }
 .vw-nt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; font-size: 14.5px; margin-top: 2px; }
 .vw-stamps.off > div { opacity: .3; filter: grayscale(1); }
@@ -950,7 +969,15 @@ body[data-screen="dept"] #dept { display: block; }
     <label class="f" id="edExtWrap" hidden><span>외주 이름 (선택)</span><input type="text" id="edExt" maxlength="30" placeholder="예) 홍길동 / OO편집"></label>
     <div class="bk-box" id="edBook">
       <h3>발주도서 정보 (선택)</h3>
+      <div class="hw-drop" id="hwDrop" tabindex="0" role="button" aria-label="작업진행표 파일 선택">
+        <b>📄 작업진행표(HWP)를 여기로 끌어다 놓으세요</b>
+        <span>또는 눌러서 파일 선택 · 도서 정보와 지난 작업 이력을 읽어 와서 미리 보여 드립니다</span>
+        <small>🔒 파일은 이 브라우저에서만 읽고 어디로도 전송되지 않습니다. 전화번호·이메일·주소가 들어간 줄은 자동으로 제외됩니다.</small>
+      </div>
+      <input type="file" id="hwFile" accept=".hwp" hidden>
+      <div id="hwPrev" class="hw-prev" hidden></div>
       <label class="f"><span>저자명</span><input type="text" id="bkAuthor" maxlength="120" placeholder="예: 홍길동 외 2인"></label>
+      <label class="f"><span>도서번호 <small style="font-weight:400">(같은 책의 다음 개정을 이어 주는 번호)</small></span><input type="text" id="bkNo" maxlength="20" placeholder="예: B-072"></label>
       <div class="bk-row">
         <label class="f"><span>담당자 (편집)</span><select id="bkMgr"></select></label>
         <label class="f"><span>표지 작업자</span><select id="bkCover"></select></label>
@@ -978,9 +1005,11 @@ body[data-screen="dept"] #dept { display: block; }
         <label class="f"><span>내지 색상</span><input type="text" id="bkInk" list="bkInkList" placeholder="예: 1도 / 2도 / 4도"></label>
       </div>
       <label class="f"><span>제작 특이사항</span><textarea id="bkProdNote" rows="3" placeholder="예: 표지 박 가공, 내지 지류 변경, 납품처 분할 등"></textarea></label>
+      <label class="f"><span>작업 특이사항 <small style="font-weight:400">(지난 개정에서 이어받는 주의사항 · 예: 서체 교체 필수)</small></span><textarea id="bkNotes" rows="5" maxlength="12000" placeholder="작업진행표의 개정 사항 · 기타 사항을 불러오거나 직접 적어 두세요"></textarea></label>
       <datalist id="bkVendList"></datalist><datalist id="bkInkList"><option value="1도(흑백)"><option value="2도"><option value="4도(컬러)"><option value="1도+별색"><option value="2도+별색"></datalist></div>
       <label class="f"><span>도서 상세 내용 <small style="font-weight:400">(Enter를 누르면 다음 번호가 자동으로 붙습니다)</small></span><textarea id="bkDetails" rows="5" placeholder="1. 이론 및 연습문제 구성&#10;2. 연 6회 시험&#10;3. CBT 시험으로 출제"></textarea></label>
       <label class="f"><span>인쇄부수 이력 <small style="font-weight:400">(Enter를 누르면 다음 차수가 자동으로 붙습니다)</small></span><textarea id="bkHistory" rows="7" placeholder="5차) 14.10. 1000부&#10;6차) 15.11. 700부&#10;14차) 23.10. 표지갈이(321부)&#10;16차) 24.10. 500부 +표지갈이(164부) [228부(폐기)]" style="font-variant-numeric:tabular-nums"></textarea></label>
+      <label class="f"><span>작업 이력 <small style="font-weight:400">(차수별 · [17차] 처럼 대괄호 줄로 구분합니다)</small></span><textarea id="bkLog" rows="8" maxlength="30000" placeholder="[17차]&#10;2026.11.04 내부 1교 완료 → 저자 1교 발송"></textarea></label>
       <div class="f bk-stamp" id="bkStamp">
         <span>인지 현황</span>
         <div class="bk-row">
@@ -1176,7 +1205,7 @@ body[data-screen="dept"] #dept { display: block; }
   function orderOf(id) { var r = orders.get(id); return r ? r.data : null; }
   function orderHay(id) {
     var d = orderOf(id); if (!d) return '';
-    return [d.author, d.manager, d.coverDesigner, d.paperType, d.bookFormat, d.productionMethod, d.edition, d.details, d.printHistory, (d.noStamp ? '무인지' : ''), d.vendorInner, d.vendorCover, d.innerColor, d.prodNote, (d.notForSale ? '비매품' : ''), (d.noPublish ? '발행일없음' : ''), (d.competitors || []).map(function (c) { return c.name; }).join(' '), (d.attachments || []).map(function (a) { return a.name; }).join(' ')].join(' ').replace(/\s+/g, '').toLowerCase();
+    return [d.author, d.manager, d.coverDesigner, d.paperType, d.bookFormat, d.productionMethod, d.edition, d.details, d.printHistory, d.bookNo, d.notes, (d.noStamp ? '무인지' : ''), d.vendorInner, d.vendorCover, d.innerColor, d.prodNote, (d.notForSale ? '비매품' : ''), (d.noPublish ? '발행일없음' : ''), (d.competitors || []).map(function (c) { return c.name; }).join(' '), (d.attachments || []).map(function (a) { return a.name; }).join(' ')].join(' ').replace(/\s+/g, '').toLowerCase();
   }
 
   function holiday(y, m, d) {
@@ -1787,6 +1816,10 @@ body[data-screen="dept"] #dept { display: block; }
     $('bkPrice').value = bd.listPrice || '';
     $('bkDetails').value = bd.details || '';
     $('bkHistory').value = bd.printHistory || '';
+    $('bkNo').value = bd.bookNo || '';
+    $('bkNotes').value = bd.notes || '';
+    $('bkLog').value = bd.workLog || '';
+    $('hwPrev').hidden = true; $('hwPrev').textContent = '';
     $('bkStampHave').value = bd.stampHave != null ? bd.stampHave : '';
     $('bkStampNeed').value = bd.stampNeed != null ? bd.stampNeed : '';
     $('bkNoStamp').checked = !!bd.noStamp;
@@ -1922,6 +1955,14 @@ body[data-screen="dept"] #dept { display: block; }
       box.appendChild(h('div', { class: 'vw-stamps vw-vend' }, vwItem('내지 거래처', d.vendorInner), vwItem('표지 거래처', d.vendorCover), vwItem('내지 색상', d.innerColor)));
       if (d.prodNote) box.appendChild(h('div', { class: 'vw-note' }, h('div', { class: 'vw-l', text: '제작 특이사항' }), h('div', { class: 'vw-nt', text: d.prodNote })));
     }
+    if (d.bookNo) box.appendChild(h('div', { class: 'vw-sub2', text: '도서번호 ' + d.bookNo }));
+    if (d.notes) { box.appendChild(h('div', { class: 'vw-sec', text: '작업 특이사항' })); box.appendChild(h('div', { class: 'vw-hist vw-notes', text: d.notes })); }
+    if (d.workLog) {
+      box.appendChild(h('div', { class: 'vw-sec', text: '작업 이력' }));
+      var lg = h('div', { class: 'vw-log' });
+      logBlocksOf(d.workLog).forEach(function (bk, i) { var dt = h('details', i === 0 ? { open: '' } : null, h('summary', { text: bk.t + ' (' + bk.l.length + '건)' }), h('pre', { text: bk.l.join('\n') })); lg.appendChild(dt); });
+      box.appendChild(lg);
+    }
     if (d.details) { box.appendChild(h('div', { class: 'vw-sec', text: '도서 상세 내용' })); box.appendChild(listEl(d.details)); }
     if (d.printHistory) { box.appendChild(h('div', { class: 'vw-sec', text: '인쇄부수 이력' })); box.appendChild(h('div', { class: 'vw-hist', text: d.printHistory })); }
     if (d.noStamp || d.stampHave != null || d.stampNeed != null) {
@@ -2009,6 +2050,383 @@ body[data-screen="dept"] #dept { display: block; }
     b.textContent = '삭제';
     b.classList.remove('arm');
   }
+  /* ===== 작업진행표(HWP) 읽기 — 브라우저 안에서만 동작, 파일은 어디로도 전송되지 않음 ===== */
+var HW = (function () {
+  'use strict';
+  var u16 = function (b, o) { return b[o] | (b[o + 1] << 8); };
+  var u32 = function (b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) + b[o + 3] * 16777216; };
+
+  /* --- OLE(CFB) 컨테이너 읽기 --- */
+  function readCfb(buf) {
+    var b = new Uint8Array(buf);
+    var sig = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+    for (var i = 0; i < 8; i++) if (b[i] !== sig[i]) throw new Error('NOT_HWP');
+    var ss = 1 << u16(b, 30), ms = 1 << u16(b, 32);
+    var nFat = u32(b, 44), dirStart = u32(b, 48), cutoff = u32(b, 56), mfStart = u32(b, 60), mfCount = u32(b, 64), difStart = u32(b, 68), difCount = u32(b, 72);
+    var sect = function (n) { return b.subarray(512 + n * ss, 512 + (n + 1) * ss); };
+    var difat = [], k;
+    for (k = 0; k < 109; k++) { var v = u32(b, 76 + k * 4); if (v < 0xFFFFFFFA) difat.push(v); }
+    var ds = difStart;
+    for (var d = 0; d < difCount && ds < 0xFFFFFFFA; d++) {
+      var s = sect(ds); for (k = 0; k < ss / 4 - 1; k++) { var w = u32(s, k * 4); if (w < 0xFFFFFFFA) difat.push(w); }
+      ds = u32(s, ss - 4);
+    }
+    var fat = [];
+    difat.slice(0, nFat).forEach(function (n) { var s2 = sect(n); for (var j = 0; j < ss / 4; j++) fat.push(u32(s2, j * 4)); });
+    function chain(start, tbl) { var out = [], n = start, guard = 0; while (n < 0xFFFFFFFA && guard++ < 1e6) { out.push(n); n = tbl[n]; } return out; }
+    function readStream(start, size, tbl, getSect, secSize) {
+      var ch = chain(start, tbl), out = new Uint8Array(ch.length * secSize);
+      ch.forEach(function (n, i) { out.set(getSect(n), i * secSize); });
+      return out.subarray(0, size);
+    }
+    var dirBytes = readStream(dirStart, 0x7fffffff, fat, sect, ss);
+    dirBytes = dirBytes.subarray(0, chain(dirStart, fat).length * ss);
+    var ents = [];
+    for (var o = 0; o + 128 <= dirBytes.length; o += 128) {
+      var nl = u16(dirBytes, o + 64), name = '';
+      for (var c = 0; c < nl / 2 - 1; c++) name += String.fromCharCode(u16(dirBytes, o + c * 2));
+      ents.push({ name: name, type: dirBytes[o + 66], left: u32(dirBytes, o + 68), right: u32(dirBytes, o + 72), child: u32(dirBytes, o + 76), start: u32(dirBytes, o + 116), size: u32(dirBytes, o + 120) });
+    }
+    var root = ents[0];
+    var miniFat = [];
+    if (mfStart < 0xFFFFFFFA) { var mfb = readStream(mfStart, 0x7fffffff, fat, sect, ss); mfb = mfb.subarray(0, chain(mfStart, fat).length * ss); for (k = 0; k + 4 <= mfb.length; k += 4) miniFat.push(u32(mfb, k)); }
+    var miniStream = root.start < 0xFFFFFFFA ? readStream(root.start, root.size, fat, sect, ss) : new Uint8Array(0);
+    function content(e) {
+      if (e.size < cutoff) return readStream(e.start, e.size, miniFat, function (n) { return miniStream.subarray(n * ms, (n + 1) * ms); }, ms);
+      return readStream(e.start, e.size, fat, sect, ss);
+    }
+    function kids(e) { var out = [], st = [], n = e.child; while (st.length || n < 0xFFFFFFFA) { if (n < 0xFFFFFFFA) { st.push(n); n = ents[n].left; } else { var m = st.pop(); out.push(ents[m]); n = ents[m].right; } } return out; }
+    return { ents: ents, root: root, content: content, kids: kids };
+  }
+
+  /* --- deflate 해제 (브라우저 내장 기능은 끝에 덧붙은 찌꺼기 바이트가 있으면 실패해서 직접 구현) --- */
+  var LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  var LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  var DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  var DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  var CLORD = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  function huff(lens, n) {
+    var count = new Array(16).fill(0), offs = new Array(16).fill(0), sym = new Array(n), i;
+    for (i = 0; i < n; i++) count[lens[i]]++;
+    count[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    for (i = 0; i < n; i++) if (lens[i]) sym[offs[lens[i]]++] = i;
+    return { count: count, sym: sym };
+  }
+  function inflateRaw(src) {
+    var pos = 0, bitBuf = 0, bitCnt = 0, out = new Uint8Array(src.length * 4 + 1024), op = 0;
+    function need(n) { while (bitCnt < n) { if (pos >= src.length) throw new Error('INFLATE'); bitBuf |= src[pos++] << bitCnt; bitCnt += 8; } }
+    function bits(n) { if (!n) return 0; need(n); var v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return v; }
+    function dec(hf) {
+      var code = 0, first = 0, index = 0;
+      for (var len = 1; len < 16; len++) {
+        code |= bits(1); var cnt = hf.count[len];
+        if (code - cnt < first) return hf.sym[index + (code - first)];
+        index += cnt; first += cnt; first <<= 1; code <<= 1;
+      }
+      throw new Error('INFLATE');
+    }
+    function put(b) { if (op >= out.length) { var n = new Uint8Array(out.length * 2); n.set(out); out = n; } out[op++] = b; }
+    var fl, fd, last;
+    (function () { var l = new Array(288), i; for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9; for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8; fl = huff(l, 288); var d = new Array(30).fill(5); fd = huff(d, 30); })();
+    do {
+      last = bits(1); var type = bits(2);
+      if (type === 0) {
+        bitBuf = 0; bitCnt = 0;
+        var len = src[pos] | (src[pos + 1] << 8); pos += 4;
+        for (var k = 0; k < len; k++) put(src[pos++]);
+      } else if (type === 1 || type === 2) {
+        var lt = fl, dt = fd;
+        if (type === 2) {
+          var nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4, lens = new Array(320).fill(0), i2;
+          for (i2 = 0; i2 < ncode; i2++) lens[CLORD[i2]] = bits(3);
+          var clh = huff(lens.slice(0, 19), 19); lens = new Array(320).fill(0);
+          var idx = 0;
+          while (idx < nlen + ndist) {
+            var sy = dec(clh);
+            if (sy < 16) lens[idx++] = sy;
+            else { var prev = 0, rep; if (sy === 16) { prev = lens[idx - 1]; rep = 3 + bits(2); } else if (sy === 17) rep = 3 + bits(3); else rep = 11 + bits(7); while (rep--) lens[idx++] = prev; }
+          }
+          lt = huff(lens.slice(0, nlen), nlen); dt = huff(lens.slice(nlen, nlen + ndist), ndist);
+        }
+        for (;;) {
+          var sym = dec(lt);
+          if (sym < 256) put(sym);
+          else if (sym === 256) break;
+          else {
+            sym -= 257; var ln = LBASE[sym] + bits(LEXT[sym]); var ds = dec(dt); var dist = DBASE[ds] + bits(DEXT[ds]);
+            for (var q = 0; q < ln; q++) put(out[op - dist]);
+          }
+        }
+      } else throw new Error('INFLATE');
+    } while (!last);
+    return out.subarray(0, op);
+  }
+
+  /* --- 본문 문단 글자 추출 (제어문자 뒤의 확장 데이터는 건너뜀) --- */
+  function paraText(b, o, size) {
+    var out = '', end = o + size, i = o;
+    while (i + 1 < end) {
+      var c = u16(b, i); i += 2;
+      if (c >= 32) { out += String.fromCharCode(c); continue; }
+      if (c === 0 || c === 10 || c === 13) { out += c === 0 ? '' : '\n'; continue; }
+      if (c === 24) { out += '-'; continue; }
+      if (c === 30 || c === 31) { out += ' '; continue; }
+      if (c >= 25 && c <= 29) continue;
+      if (c === 9) out += ' ';
+      i += 14;   // 확장 제어문자: 데이터 14바이트
+    }
+    return out;
+  }
+
+  function readTokens(buf) {
+    return Promise.resolve().then(function () {
+      var head = new Uint8Array(buf, 0, 4);
+      if (head[0] === 0x50 && head[1] === 0x4B) throw new Error('HWPX');
+      var cfb = readCfb(buf);
+      var all = cfb.kids(cfb.root), fh = all.filter(function (e) { return e.name === 'FileHeader'; })[0], bt = all.filter(function (e) { return e.name === 'BodyText'; })[0];
+      if (!fh || !bt) throw new Error('NOT_HWP');
+      var flags = u32(cfb.content(fh), 36);
+      if (flags & 2) throw new Error('ENCRYPTED');
+      var comp = flags & 1;
+      var secs = cfb.kids(bt).filter(function (e) { return /^Section\d+$/.test(e.name); }).sort(function (a, c) { return parseInt(a.name.slice(7), 10) - parseInt(c.name.slice(7), 10); });
+      var toks = [];
+      return secs.reduce(function (p, e) {
+        return p.then(function () {
+          var raw = cfb.content(e);
+          return Promise.resolve(comp ? inflateRaw(raw) : raw).then(function (d) {
+            var i = 0;
+            while (i + 4 <= d.length) {
+              var h = u32(d, i), tag = h & 0x3ff, size = (h >>> 20) & 0xfff; i += 4;
+              if (size === 0xfff) { size = u32(d, i); i += 4; }
+              if (tag === 67) {
+                var t = paraText(d, i, size).replace(/[ \t\u00a0]+/g, ' ').replace(/\s+$/, '').replace(/^\s+/, '');
+                if (t) toks.push(t);
+              }
+              i += size;
+            }
+          });
+        });
+      }, Promise.resolve()).then(function () { return toks; });
+    });
+  }
+
+  /* --- 개인정보 줄 거르기 --- */
+  var SENS = [/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/, /\b0\d{1,2}[-\s)]\d{3,4}[-\s]\d{4}\b/, /[\w.+-]+@[\w-]+(\.[\w-]+)+/, /e-?mail/i, /주소|자택|거주지|우편번호|주민(등록)?번호|계좌|은행/, /연락처|전화|휴대폰|핸드폰|팩스|fax/i];
+  function isSensitive(line) { return SENS.some(function (r) { return r.test(line); }); }
+
+  var LABELS = ['임시 도서제목', '확정된 도서제목', '담당', '편집자', '본문/표지', '연락처', '저 자', '원고형식', '판 형', '작업형태', '출간예정일', '원고입고일', '개정', '신간/개정', '한글버전', '버전', '작업시작', '작업완료', '그림버전',
+    '가격', 'ISBN번호', '개정날짜', '인쇄형식', '총페이지', '인쇄 부수', '거래처(인쇄)', '종이', '인쇄넘긴날', '책나온날', '총도비라', '인지 현황', '재고 현황', '후가공', '받을 인지', '안전 재고'];
+  var NS = function (s) { return String(s).replace(/\s/g, ''); };
+  var LAB = {}; LABELS.forEach(function (l) { LAB[NS(l)] = l; });
+  var HEAD_RE = /^\s*[\[<]([^\]>\n]{1,40})[\]>]\s*([\s\S]*)$/;
+  var DATE_RE = /^\s*((?:20)?\d\d)\.\s?(\d{1,2})\.\s?(\d{1,2})\.?\s*([\s\S]*)$/;
+
+  function labelAt(toks, i) {   // 라벨이 두 문단으로 쪼개진 경우("인쇄" "부수")도 처리
+    var a = LAB[NS(toks[i].replace(/[:：]$/, ''))]; if (a) return { l: a, n: 1 };
+    if (i + 1 < toks.length) { var b2 = LAB[NS(toks[i] + toks[i + 1])]; if (b2) return { l: b2, n: 2 }; }
+    return null;
+  }
+  function pairs(toks, from, to) {
+    var out = {}, cur = null, buf = [], i = from;
+    while (i < to) {
+      var L = labelAt(toks, i);
+      if (L) { if (cur && out[cur] == null) out[cur] = buf.join(' ').replace(/\s+/g, ' ').trim(); cur = L.l; buf = []; i += L.n; continue; }
+      if (cur) buf.push(toks[i]);
+      i++;
+    }
+    if (cur && out[cur] == null) out[cur] = buf.join(' ').replace(/\s+/g, ' ').trim();
+    return out;
+  }
+  var num = function (s) { var m = String(s || '').replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+  function delta(s) {
+    var m = String(s || '').match(/[(（]\s*([↑↓＋－+\-−])\s*([\d,]+)?\s*[)）]/); if (!m) return null;
+    var n = m[2] ? Number(m[2].replace(/,/g, '')) : 0; if (!n) return 0;
+    return /[↓\-−－]/.test(m[1]) ? -n : n;
+  }
+  function yfix(y) { y = String(y); return y.length === 2 ? '20' + y : y; }
+  var pad2 = function (n) { return ('0' + n).slice(-2); };
+  function dateStr(m) { return yfix(m[1]) + '.' + pad2(m[2]) + '.' + pad2(m[3]); }
+
+  function analyze(toks, fileName) {
+    var res = { missing: [], dropped: 0 }, fn = fileName || '';
+    var isProg = function (t) { var m = t.match(HEAD_RE); return m && /진행/.test(m[1]); };
+    var firstProg = -1; for (var i = 0; i < toks.length; i++) if (isProg(toks[i])) { firstProg = i; break; }
+    var hend = firstProg < 0 ? toks.length : firstProg;
+    var hp = pairs(toks, 0, hend);
+    var no = (toks.slice(0, 14).join(' ').match(/\b([A-Z]-\d{3})\b/) || fn.match(/([A-Z]-\d{3})/) || [])[1];
+    res.no = no || '';
+    res.title = (hp['확정된 도서제목'] || '').replace(/\s+/g, ' ').trim();
+    res.author = hp['저 자'] || ''; res.editor = hp['편집자'] || '';
+    var bc = (hp['본문/표지'] || '').split('/'); res.body = (bc[0] || '').trim(); res.cover = (bc[1] || '').trim();
+    res.fmt = hp['판 형'] || '';
+    var edm = (hp['개정'] || hp['신간/개정'] || '').match(/(\d+)\s*차/) || fn.match(/_(\d+)차/);
+    res.ed = edm ? edm[1] + '차' : '';
+    // 직전 판 구간(첫 '가격' 라벨부터 다음 소제목까지)
+    var gi = -1; for (i = 0; i < toks.length; i++) { if (NS(toks[i]) === '가격') { gi = i; break; } }
+    var bp = {};
+    if (gi >= 0) { var ge = toks.length; for (i = gi + 1; i < toks.length; i++) { if (HEAD_RE.test(toks[i]) || /^예문사[:：]/.test(toks[i])) { ge = i; break; } } bp = pairs(toks, gi, ge); }
+    res.paper = bp['종이'] || ''; res.vend = bp['거래처(인쇄)'] || ''; res.ink = (String(bp['총도비라'] || '').match(/\d도/) || [''])[0];
+    res.price = num(bp['가격']); res.priceDelta = delta(bp['가격']);
+    var pg = String(bp['총페이지'] || '').replace(/^\s*(\d도\s*)?(\d+권\s*)?[A-Za-z가-힣]*\s*/, ''); res.pages = num(pg) || num(bp['총페이지']); res.pageDelta = delta(bp['총페이지']);
+    res.stampHave = /매/.test(bp['인지 현황'] || '') ? num(bp['인지 현황']) : null;
+    res.stampNeed = /^\s*\d/.test(bp['받을 인지'] || '') ? num(bp['받을 인지']) : null;
+    res.finish = bp['후가공'] || '';
+    // 인쇄부수 이력
+    var HIST1 = /^\s*\d+차\s*(\d+쇄)?\s*(\)|\s\d{2}\.\d{1,2}\.)/, HIST2 = /^\s*20\d\d\.\d\d\s+\S+\s+[\d,]+\s*부/, histSet = {}, hist = [];
+    toks.forEach(function (t) { t.split('\n').forEach(function (ln) { ln = ln.trim(); if (ln.length < 70 && ((HIST1.test(ln) && /부|표지갈이|쇄/.test(ln) && !/개정|시리얼|변경|추가|수정/.test(ln)) || HIST2.test(ln))) { if (!histSet[ln]) { histSet[ln] = 1; hist.push(ln); } } }); });
+    if (hist.length && hist.every(function (l) { return HIST1.test(l); })) hist.sort(function (a, b) { var ma = a.match(/(\d+)차\s*(\d+)?/), mb = b.match(/(\d+)차\s*(\d+)?/); return (ma[1] - mb[1]) || ((ma[2] || 0) - (mb[2] || 0)); });
+    res.history = hist;
+    // 소제목 구간 나누기
+    var logBlocks = [], notes = [], dropped = 0, curBlock = null, curNote = null, seenCur = false, prevSeq = 0;
+    var inBlockTable = false;
+    for (i = firstProg < 0 ? toks.length : firstProg; i < toks.length; i++) {
+      var t = toks[i], hm = t.match(HEAD_RE);
+      if (hm) {
+        var head = hm[1].trim(), rest = hm[2] || '';
+        curBlock = null; curNote = null; inBlockTable = false;
+        if (/진행/.test(head)) {
+          var em = head.match(/(\d+)\s*차\s*(\d+\s*쇄)?/) || rest.match(/^\s*-?\s*(\d+)\s*차\s*(\d+\s*쇄)?/);
+          var label;
+          if (em) label = em[1] + '차' + (em[2] ? em[2].replace(/\s/g, '') : '');
+          else if (!seenCur) { label = res.ed || '이번 개정'; seenCur = true; }
+          else label = '이전 기록 ' + (++prevSeq);
+          curBlock = { label: label, items: [] }; logBlocks.push(curBlock);
+          rest = rest.replace(/^\s*-?\s*\d+\s*차\s*(\d+\s*쇄)?\s*/, '');
+        } else { curNote = { head: head, lines: [] }; notes.push(curNote); }
+        if (rest.trim()) toks.splice(i + 1, 0, rest.trim());
+        continue;
+      }
+      if (labelAt(toks, i) && NS(t) !== '개정') { inBlockTable = true; }
+      if (/^예문사[:：]/.test(t)) { inBlockTable = true; }
+      if (inBlockTable) continue;
+      t.split('\n').forEach(function (ln) {
+        ln = ln.trim(); if (!ln) return;
+        if (isSensitive(ln)) { dropped++; return; }
+        var dm = ln.match(DATE_RE);
+        if (curBlock) {
+          if (dm) curBlock.items.push(dateStr(dm) + ' ' + dm[4].replace(/\s+/g, ' ').trim());
+          else if (/^[※∙•·▶★☞]/.test(ln)) { (notes.length && notes[notes.length - 1].head === '개정 메모' ? notes[notes.length - 1] : (notes.push({ head: '개정 메모', lines: [] }), notes[notes.length - 1])).lines.push(ln); }
+          else if (curBlock.items.length) curBlock.items[curBlock.items.length - 1] += ' ' + ln;
+          else curBlock.items.push(ln);
+        } else if (curNote) {
+          if (histSet[ln]) return;
+          if (dm && logBlocks.length) { logBlocks[logBlocks.length - 1].items.push(dateStr(dm) + ' ' + dm[4].replace(/\s+/g, ' ').trim()); return; }
+          curNote.lines.push(ln);
+        }
+      });
+    }
+    res.dropped = dropped;
+    res.logBlocks = logBlocks.filter(function (b) { return b.items.length; });
+    res.log = res.logBlocks.map(function (b) { return '[' + b.label + ']\n' + b.items.join('\n'); }).join('\n\n');
+    var nt = notes.filter(function (n) { return n.lines.length; }).map(function (n) { return '■ ' + n.head + '\n' + n.lines.join('\n'); });
+    res.notes = nt.join('\n\n');
+    ['title', 'author', 'ed', 'fmt', 'price', 'pages', 'paper', 'vend'].forEach(function (k) { if (res[k] === '' || res[k] == null) res.missing.push(k); });
+    return res;
+  }
+  return { readTokens: readTokens, analyze: analyze, isSensitive: isSensitive };
+})();
+
+  /* ---- 작업진행표(HWP) 끌어놓기: 읽기 → 미리보기 → 체크한 항목만 적용 ---- */
+  function hwNorm(x) { return String(x || '').replace(/[\s·\-\/(),.]/g, '').toLowerCase(); }
+  function hwFields(r) {
+    var vend = String(r.vend || '').split(/[\/,，]/).map(function (x) { return x.replace(/\(표지\)|표지/g, '').trim(); }).filter(Boolean);
+    return [
+      { id: 'bkNo', label: '도서번호', val: r.no },
+      { id: 'bkAuthor', label: '저자명', val: r.author },
+      { id: 'bkMgr', label: '담당자(편집)', val: r.editor, sel: 1 },
+      { id: 'edDes', label: '내지 작업자', val: r.body, sel: 1 },
+      { id: 'bkCover', label: '표지 작업자', val: r.cover, sel: 1 },
+      { id: 'bkFmt', label: '판형', val: r.fmt },
+      { id: 'bkEd', label: '판/쇄', val: r.ed },
+      { id: 'bkPaper', label: '지류', val: r.paper },
+      { id: 'bkVendIn', label: '내지 거래처', val: vend[0] || '' },
+      { id: 'bkVendCov', label: '표지 거래처', val: vend[1] || '' },
+      { id: 'bkInk', label: '내지 색상', val: r.ink },
+      { id: 'bkPrice', label: '정가(원)', val: r.price },
+      { id: 'bkPriceDelta', label: '정가 증감', val: r.priceDelta, signed: 1 },
+      { id: 'bkPages', label: '페이지', val: r.pages },
+      { id: 'bkPageDelta', label: '페이지 증감', val: r.pageDelta, signed: 1 },
+      { id: 'bkStampHave', label: '인지 현황(매)', val: r.stampHave },
+      { id: 'bkStampNeed', label: '받을 인지(매)', val: r.stampNeed },
+      { id: 'bkHistory', label: '인쇄부수 이력', val: (r.history || []).join('\n'), long: 1 },
+      { id: 'bkProdNote', label: '제작 특이사항', val: r.finish ? '후가공: ' + r.finish : '', long: 1 },
+      { id: 'bkNotes', label: '작업 특이사항', val: r.notes, long: 1 },
+      { id: 'bkLog', label: '작업 이력', val: r.log, long: 1 }
+    ];
+  }
+  function hwShow(r, fname) {
+    var box = $('hwPrev'); box.textContent = ''; box.hidden = false;
+    var fields = hwFields(r), checks = [];
+    box.appendChild(h('h4', { text: '📄 읽은 내용 확인 — ' + (r.no ? r.no + ' · ' : '') + (r.title || fname) }));
+    box.appendChild(h('div', { class: 'hw-sub', text: '체크한 항목만 입력 칸에 적용됩니다. 이미 입력해 둔 값과 다르면 체크가 꺼져 있으니 바꾸고 싶을 때만 켜세요.' }));
+    var t0 = hwNorm($('edTitle').value), t1 = hwNorm(r.title);
+    if (t0 && t1 && t0.indexOf(t1) < 0 && t1.indexOf(t0) < 0) box.appendChild(h('div', { class: 'hw-warn', text: '⚠ 등록하려는 도서명(' + $('edTitle').value.trim() + ')과 파일의 도서명이 달라 보입니다. 다른 책의 파일은 아닌지 확인해 주세요.' }));
+    if (r.dropped) box.appendChild(h('div', { class: 'hw-priv', text: '🔒 전화번호·이메일·주소가 들어간 ' + r.dropped + '줄은 자동으로 제외했습니다. (저자 연락처는 저장하지 않습니다)' }));
+    var tb = h('table', { class: 'hw-t' });
+    fields.forEach(function (f) {
+      var el = $(f.id), has = f.val !== '' && f.val != null, cur = (el.value || '').trim();
+      var ok = has, why = '';
+      if (has && f.sel && !Array.prototype.some.call(el.options, function (o) { return o.value === String(f.val); })) { ok = false; why = '선택 목록에 없는 이름이에요 (' + f.val + ')'; }
+      var same = has && String(cur) === String(f.val);
+      var cb = h('input', { type: 'checkbox' }); cb.disabled = !ok; cb.checked = ok && (!cur || same);
+      checks.push({ f: f, cb: cb, ok: ok });
+      var shown = !has ? h('span', { class: 'na', text: '읽지 못함 — 직접 입력해 주세요' }) : (f.long ? h('pre', { text: f.val }) : h('span', { text: (f.signed && f.val > 0 ? '+' : '') + f.val }));
+      var td = h('td', null, shown);
+      if (why) td.appendChild(h('span', { class: 'cur', text: why }));
+      else if (has && cur && !same) td.appendChild(h('span', { class: 'cur', text: '지금 입력된 값: ' + (f.long ? cur.slice(0, 40) + (cur.length > 40 ? '…' : '') : cur) + ' → 체크하면 덮어씁니다' }));
+      tb.appendChild(h('tr', null, h('td', null, cb), h('td', { text: f.label }), td));
+    });
+    box.appendChild(tb);
+    var acts = h('div', { class: 'hw-acts' },
+      h('button', { type: 'button', class: 'btn pri', text: '선택한 항목 적용', onclick: function () {
+        var n = 0;
+        checks.forEach(function (c) {
+          if (!c.ok || !c.cb.checked) return;
+          var el = $(c.f.id); el.value = String(c.f.val); n++;
+          try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { /* 무시 */ }
+        });
+        box.hidden = true; box.textContent = '';
+        toast('✅ ' + n + '개 항목을 입력했습니다. 내용을 확인하고 저장해 주세요.');
+      } }),
+      h('button', { type: 'button', class: 'btn', text: '모두 켜기', onclick: function () { checks.forEach(function (c) { if (c.ok) c.cb.checked = true; }); } }),
+      h('button', { type: 'button', class: 'btn', text: '닫기', onclick: function () { box.hidden = true; box.textContent = ''; } }));
+    box.appendChild(acts);
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function hwHandle(file) {
+    if (!file) return;
+    var drop = $('hwDrop');
+    if (!/\.hwp$/i.test(file.name)) { toast(/\.hwpx$/i.test(file.name) ? 'HWPX 형식은 아직 읽을 수 없어요. 한글에서 .hwp 로 저장해 주세요.' : 'HWP 파일(.hwp)만 읽을 수 있어요.'); return; }
+    drop.classList.add('busy');
+    file.arrayBuffer().then(function (buf) { return HW.readTokens(buf); }).then(function (toks) {
+      var r = HW.analyze(toks, file.name);
+      if (!r.title && !r.author && !r.log) { toast('작업진행표 양식으로 보이지 않아 읽지 못했어요.'); return; }
+      hwShow(r, file.name);
+    }).catch(function (e) {
+      var m = e && e.message;
+      try { console.error('HWP 읽기 실패', e); } catch (x) { /* 무시 */ }
+      toast(m === 'ENCRYPTED' ? '암호가 걸린 파일은 읽을 수 없어요.' : m === 'HWPX' ? 'HWPX 형식은 아직 읽을 수 없어요. .hwp 로 저장해 주세요.' : m === 'NO_DECOMP' ? '이 브라우저에서는 파일을 읽을 수 없어요. 최신 크롬/엣지를 써 주세요.' : '파일을 읽지 못했어요. 한글 파일이 맞는지 확인해 주세요.');
+    }).then(function () { drop.classList.remove('busy'); $('hwFile').value = ''; });
+  }
+  function hwWire() {
+    var drop = $('hwDrop'), inp = $('hwFile');
+    drop.addEventListener('click', function () { inp.click(); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+    inp.addEventListener('change', function () { hwHandle(inp.files && inp.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; hwHandle(f); });
+  }
+  function logBlocksOf(txt) {
+    var out = [], cur = null;
+    String(txt || '').split('\n').forEach(function (ln) {
+      var m = ln.match(/^\[(.+)\]\s*$/);
+      if (m) { cur = { t: m[1], l: [] }; out.push(cur); }
+      else if (ln.trim()) { if (!cur) { cur = { t: '이력', l: [] }; out.push(cur); } cur.l.push(ln); }
+    });
+    return out;
+  }
   function collectBook() {
     var comps = [];
     Array.prototype.forEach.call($('bkComps').querySelectorAll('.cp-row'), function (r) {
@@ -2020,11 +2438,11 @@ body[data-screen="dept"] #dept { display: block; }
     return {
       author: v('bkAuthor'), manager: v('bkMgr'), coverDesigner: v('bkCover'), publishDate: v('bkPub'), paperType: v('bkPaper'), bookFormat: v('bkFmt'), productionMethod: v('bkMethod'),
       printRun: v('bkRun') ? Number(v('bkRun')) : null, edition: v('bkEd'), pageCount: v('bkPages') ? Number(v('bkPages')) : null, pageDelta: v('bkPageDelta') === '' ? '' : Number(v('bkPageDelta')), priceDelta: v('bkPriceDelta') === '' ? '' : Number(v('bkPriceDelta')),
-      workTool: v('bkTool') || 'InD', listPrice: v('bkPrice') ? Number(v('bkPrice')) : null, details: $('bkDetails').value.replace(/\s+$/, ''), printHistory: $('bkHistory').value.replace(/\s+$/, ''), stampHave: v('bkStampHave') === '' ? null : Number(v('bkStampHave')), stampNeed: v('bkStampNeed') === '' ? null : Number(v('bkStampNeed')), noStamp: $('bkNoStamp').checked, vendorInner: v('bkVendIn'), vendorCover: v('bkVendCov'), innerColor: v('bkInk'), prodNote: $('bkProdNote').value.replace(/\s+$/, ''), noPublish: $('bkNoPub').checked, notForSale: $('bkNotSale').checked, prevRun: v('bkPrevRun') ? Number(v('bkPrevRun')) : null, competitors: comps
+      workTool: v('bkTool') || 'InD', listPrice: v('bkPrice') ? Number(v('bkPrice')) : null, details: $('bkDetails').value.replace(/\s+$/, ''), printHistory: $('bkHistory').value.replace(/\s+$/, ''), bookNo: v('bkNo'), notes: $('bkNotes').value.replace(/\s+$/, ''), workLog: $('bkLog').value.replace(/\s+$/, ''), stampHave: v('bkStampHave') === '' ? null : Number(v('bkStampHave')), stampNeed: v('bkStampNeed') === '' ? null : Number(v('bkStampNeed')), noStamp: $('bkNoStamp').checked, vendorInner: v('bkVendIn'), vendorCover: v('bkVendCov'), innerColor: v('bkInk'), prodNote: $('bkProdNote').value.replace(/\s+$/, ''), noPublish: $('bkNoPub').checked, notForSale: $('bkNotSale').checked, prevRun: v('bkPrevRun') ? Number(v('bkPrevRun')) : null, competitors: comps
     };
   }
   function bookHasContent(b, atts) {
-    return !!(b.author || b.manager || b.coverDesigner || b.publishDate || b.paperType || b.bookFormat || b.productionMethod || b.printRun || b.prevRun || b.printHistory || b.vendorInner || b.vendorCover || b.innerColor || b.prodNote || b.noStamp || b.noPublish || b.notForSale || b.stampHave != null || b.stampNeed != null || b.edition || b.pageCount || (b.pageDelta !== '') || (b.priceDelta !== '') || b.listPrice || b.details || b.competitors.length || atts.length);
+    return !!(b.author || b.manager || b.coverDesigner || b.publishDate || b.paperType || b.bookFormat || b.productionMethod || b.printRun || b.prevRun || b.printHistory || b.bookNo || b.notes || b.workLog || b.vendorInner || b.vendorCover || b.innerColor || b.prodNote || b.noStamp || b.noPublish || b.notForSale || b.stampHave != null || b.stampNeed != null || b.edition || b.pageCount || (b.pageDelta !== '') || (b.priceDelta !== '') || b.listPrice || b.details || b.competitors.length || atts.length);
   }
   // 발주도서 정보 저장 (book_orders 테이블, 도서 항목 id로 연결)
   var confirmReset = false;
@@ -2133,6 +2551,7 @@ body[data-screen="dept"] #dept { display: block; }
     $('desFilter').addEventListener('change', function (e) { filterDes = e.target.value; renderMonth(); if (view.tab === 'books') renderBooks(); });
     $('fClear').addEventListener('click', function () { filterMgr = ''; filterDes = ''; renderMonth(); if (view.tab === 'books') renderBooks(); });
     $('edDes').addEventListener('change', toggleExt);
+    hwWire();
     $('tabMonth').addEventListener('click', function () { go({ tab: 'month' }); });
     $('tabYear').addEventListener('click', function () { go({ tab: 'year' }); });
     $('tabBooks').addEventListener('click', function () { go({ tab: 'books' }); });
@@ -2286,6 +2705,8 @@ body[data-screen="dept"] #dept { display: block; }
     o += '<table><tr><td><div class="l">판형</div><b>' + t(d.bookFormat) + '</b></td><td><div class="l">제작방식</div><b>' + t(d.productionMethod) + '</b></td><td><div class="l">제작부수</div><b>' + n(d.printRun, '부') + (d.prevRun ? ' (이전판 ' + Number(d.prevRun).toLocaleString() + '부)' : '') + '</b></td><td><div class="l">판/쇄</div><b>' + t(d.edition) + '</b></td></tr>' +
       '<tr><td><div class="l">페이지</div><b>' + n(d.pageCount, 'p') + deltaPrint(d.pageDelta, 'p') + '</b></td><td><div class="l">작업툴</div><b>' + t(d.workTool) + '</b></td><td><div class="l">정가</div><b>' + (d.notForSale ? '비매품' : n(d.listPrice, '원') + deltaPrint(d.priceDelta, '원')) + '</b></td><td><div class="l">지류</div><b>' + t(d.paperType) + '</b></td></tr></table>';
     if (d.vendorInner || d.vendorCover || d.innerColor || d.prodNote) o += '<div class="t">거래처 · 제작 특이사항</div><div class="tx">내지 거래처 : ' + t(d.vendorInner) + ' &nbsp;·&nbsp; 표지 거래처 : ' + t(d.vendorCover) + ' &nbsp;·&nbsp; 내지 색상 : ' + t(d.innerColor) + (d.prodNote ? '\n제작 특이사항 : ' + esc(d.prodNote) : '') + '</div>';
+    if (d.notes) o += '<div class="t">작업 특이사항</div><div class="tx" style="font-size:10pt">' + esc(d.notes) + '</div>';
+    if (d.workLog) o += '<div class="t">작업 이력</div><div class="tx" style="font-size:9.5pt">' + esc(d.workLog) + '</div>';
     if (d.details) o += '<div class="t">도서 상세 내용</div><div class="tx">' + esc(d.details) + '</div>';
     if (d.printHistory) o += '<div class="t">인쇄부수 이력</div><div class="tx" style="font-size:10pt">' + esc(d.printHistory) + '</div>';
     if (d.noStamp) o += '<div class="t">인지 현황 <span style="font-weight:700">[무인지 도서]</span></div>';
