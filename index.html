@@ -120,6 +120,9 @@ button { cursor: pointer; }
 .topright { position: absolute; top: 14px; right: 16px; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(380px, 44%); text-align: left; }
 .toplink { display: inline-flex; align-items: center; gap: 6px; padding: 12px 24px; border-radius: 999px; background: linear-gradient(135deg, #5b50d6, #7b6cf2); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: -.2px; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(91, 80, 214, .7); border: 0; }
 .toplink:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.toprow { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.toprow .toplink { padding: 10px 16px; font-size: 14px; }
+.toprow .toplink.dsn { border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 8px 20px -8px rgba(234, 88, 12, .6); }
 .xoff-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 8px; width: 100%; padding: 9px 12px 10px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid #f0b6be; box-shadow: var(--sh); font-size: 12.5px; }
 .xoff-card .xh { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .xoff-card .xh b { color: #c2263c; font-weight: 800; font-size: 13px; }
@@ -139,7 +142,7 @@ button { cursor: pointer; }
 .xo-row b { font-variant-numeric: tabular-nums; }
 .xo-row .xm { color: var(--muted); font-size: 13px; }
 .xo-row button { margin-left: auto; }
-@media (max-width: 1000px) { .topright { position: static; width: min(420px, 100%); max-width: 100%; align-items: center; margin-top: 4px; } .toplink { width: 100%; justify-content: center; } }
+@media (max-width: 1000px) { .topright { position: static; width: min(420px, 100%); max-width: 100%; align-items: center; margin-top: 4px; } .toplink { width: 100%; justify-content: center; } .toprow { width: 100%; flex-direction: column; } }
 @media print { .topright { display: none; } }
 .top .art { position: absolute; inset: 0; z-index: -2; opacity: .6; }
 .top .art svg { width: 100%; height: 100%; display: block; }
@@ -877,7 +880,7 @@ body[data-screen="dept"] #dept { display: block; }
   <header class="top">
     <a class="backhub" href="#hub">← 메인</a>
     <div class="art" id="art" aria-hidden="true"></div>
-    <div class="topright"><a class="toplink" href="https://3rdsch.vercel.app" target="_blank" rel="noopener noreferrer">📋 주간계획서 바로가기 ↗</a><div class="xoff-card" id="xoffCard" aria-live="polite"></div></div>
+    <div class="topright"><div class="toprow"><a class="toplink dsn" href="https://designdraft-kappa.vercel.app/#" target="_blank" rel="noopener noreferrer">🎨 디자인 시안 요청서 ↗</a><a class="toplink" href="https://3rdsch.vercel.app" target="_blank" rel="noopener noreferrer">📋 주간계획서 바로가기 ↗</a></div><div class="xoff-card" id="xoffCard" aria-live="polite"></div></div>
     <h1>도서출판본부 월간계획표</h1>
     <div class="sub" id="sub"></div>
   </header>
