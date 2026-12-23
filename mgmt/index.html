@@ -778,6 +778,17 @@ body[data-screen="dept"] #dept { display: block; }
 .bd-stamp { position: absolute; right: 92px; bottom: 12px; transform: rotate(-8deg); border: 3px solid #17a35e; color: #17a35e; font-weight: 900; letter-spacing: .1em; padding: 2px 12px; border-radius: 8px; font-size: 15px; opacity: .9; pointer-events: none; }
 .bd-act { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .bd-memo { white-space: pre-wrap; word-break: break-word; }
+.bd-cmb { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fff1d6; color: #9a5b00; border: 1px solid #f3c77a; white-space: nowrap; }
+.bd-cm { margin-top: 10px; }
+.bd-cm1 { font-size: 12.5px; font-weight: 700; color: #9a5b00; margin-bottom: 4px; } .bd-cm1 b { color: var(--ink); }
+.bd-cm2 { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1px solid #f3c77a; color: #3a2a00; }
+.bd-cm3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.bd-cm3 select { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.bd-cmq { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; } .bd-cmq .bd-b { padding: 4px 11px; font-size: 12px; }
+.bd-cm textarea { width: 100%; border: 1px solid #f3c77a; border-radius: 12px; padding: 10px 12px; background: var(--surface); color: var(--ink); font: inherit; line-height: 1.6; resize: vertical; min-height: 84px; }
+.bd-cmopen { font-size: 13px; padding: 6px 14px; }
+@media (prefers-color-scheme: dark) { .bd-cm2 { background: #3a2f12; border-color: #7a5d1c; color: #ffe9b8; } .bd-cmb { background: #3a2f12; color: #ffd78a; border-color: #7a5d1c; } .bd-cm1 { color: #ffd78a; } }
+
 .bd-bk { display: grid; gap: 10px; }
 .bd-bkrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
 .bd-bkrow .bd-x { margin-bottom: 4px; }
@@ -1618,7 +1629,7 @@ body[data-screen="dept"] #dept { display: block; }
   }
 
   /* ===== 게시판: 증정도서 신청 · 잔여 인지 확인 요청 ===== */
-  var BRD = { g: [], s: [], ok: true, loaded: false, k: 'g', view: 'list', f: 'wait', q: '', limit: 15, open: {}, arm: null };
+  var BRD = { g: [], s: [], ok: true, loaded: false, k: 'g', view: 'list', f: 'wait', q: '', limit: 15, open: {}, arm: null, cm: {}, cmText: {} };
   var GPURP = ['저자 증정', '본사 증정', '교재선정용 발송', '서평단 발송', '기타'];
   var STAMP_DEF = '재쇄 예정이라 남은 수량이 궁금해요';
   function tsFmt(iso) { if (!iso) return ''; var d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -1689,7 +1700,7 @@ body[data-screen="dept"] #dept { display: block; }
   function closeBoard() { $('bm').hidden = true; }
   function bMatch(k, x, q) {
     if (!q) return true; q = q.toLowerCase();
-    return [x.title, x.author, x.requester, x.handler, x.etc, x.answer, x.memo].some(function (v) { return v && String(v).toLowerCase().indexOf(q) >= 0; });
+    return [x.title, x.author, x.requester, x.handler, x.etc, x.answer, x.memo, x.admin_comment].some(function (v) { return v && String(v).toLowerCase().indexOf(q) >= 0; });
   }
   function renderBoardModal(keepScroll) {
     var k = BRD.k, g = k === 'g', box = $('bmSheet'), sc = box.scrollTop, qFocus = document.activeElement && document.activeElement.id === 'bdQ';
@@ -1724,6 +1735,7 @@ body[data-screen="dept"] #dept { display: block; }
       h('span', { class: 'bd-dot ' + (x.done ? 'ok' : 'wait'), title: x.done ? '처리 완료' : '대기' }),
       h('span', { class: 'bd-rt' }, h('b', { text: x.title }), h('small', { text: (x.author || '') + (g ? ' · ' + x.qty + '부' : '') })),
       !g && x.done && x.remain != null ? h('span', { class: 'bd-remain', text: '잔여 ' + Number(x.remain).toLocaleString() + '장' }) : null,
+      x.admin_comment ? h('span', { class: 'bd-cmb', title: '관리부 코멘트가 있습니다', text: '💬 관리부 코멘트' }) : null,
       h('span', { class: 'bd-rw', text: (x.requester || '') + ' · ' + tsFmt(x.created_at).split(' ')[0] }),
       h('span', { class: 'bd-st ' + (x.done ? 'ok' : 'wait'), text: x.done ? '✔ 완료' : '대기' }),
       h('span', { class: 'bd-chev', text: open ? '▲' : '▼', 'aria-hidden': 'true' }));
@@ -1736,7 +1748,7 @@ body[data-screen="dept"] #dept { display: block; }
     Object.keys(patch).forEach(function (kk) { x[kk] = patch[kk]; });
     bRefreshUi();
     sb.from(tbl).update(patch).eq('id', x.id).then(function (r) {
-      if (r.error) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(/handler/.test(r.error.message || '') ? '처리자 칸을 쓰려면 먼저 stamp_handler.sql 을 Supabase에서 실행해야 합니다.' : bErr(r.error), 5000); bRefreshUi(); } else toast(msg);
+      if (r.error) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(/admin_comment|comment_by|comment_at/.test(r.error.message || '') ? '코멘트 칸을 쓰려면 먼저 board_comment.sql 을 Supabase에서 실행해야 합니다.' : /handler/.test(r.error.message || '') ? '처리자 칸을 쓰려면 먼저 stamp_handler.sql 을 Supabase에서 실행해야 합니다.' : bErr(r.error), 5000); bRefreshUi(); } else toast(msg);
     }, function (e) { Object.keys(old).forEach(function (kk) { x[kk] = old[kk]; }); toast(bErr(e)); bRefreshUi(); });
   }
   function bDelBtn(tbl, x) {
@@ -1746,6 +1758,42 @@ body[data-screen="dept"] #dept { display: block; }
       BRD.arm = null;
       sb.from(tbl).delete().eq('id', x.id).then(function (r) { if (r.error) { toast(bErr(r.error)); return; } toast('삭제했습니다.'); loadBoards(); });
     } });
+  }
+  var CM_QUICK = { gift_requests: ['아직 입고되지 않아 증정이 어렵습니다.', '재고가 없어 증정이 어렵습니다.', '증정 대상이 아니어서 진행이 어렵습니다.'], stamp_requests: ['인지 재고를 확인 중입니다.', '인지 입고 예정입니다. 입고 후 다시 답변드리겠습니다.'] };
+  function commentBox(tbl, x) {
+    var key = tbl + x.id, wrap = h('div', { class: 'bd-cm' });
+    var editing = !!BRD.cm[key];
+    if (x.admin_comment && !editing) {
+      wrap.appendChild(h('div', { class: 'bd-cm1' }, '💬 관리부 코멘트 ', h('b', { text: x.comment_by || '' }), x.comment_at ? ' · ' + tsFmt(x.comment_at) : ''));
+      wrap.appendChild(h('div', { class: 'bd-cm2', text: x.admin_comment }));
+      wrap.appendChild(h('div', { class: 'bd-cm3' },
+        h('button', { type: 'button', class: 'bd-b', text: '코멘트 수정', onclick: function () { BRD.cm[key] = true; BRD.cmText[key] = x.admin_comment; renderBoardModal(true); } }),
+        h('button', { type: 'button', class: 'bd-b', text: '코멘트 삭제', onclick: function () { delete BRD.cmText[key]; bUpdate(tbl, x, { admin_comment: '', comment_by: '', comment_at: null }, '코멘트를 삭제했습니다.'); } })));
+      return wrap;
+    }
+    if (!editing) {
+      wrap.appendChild(h('button', { type: 'button', class: 'bd-b bd-cmopen', text: '💬 관리부 코멘트 남기기', onclick: function () { BRD.cm[key] = true; renderBoardModal(true); var t = document.getElementById('cm' + key); if (t) t.focus(); } }));
+      return wrap;
+    }
+    var ta = h('textarea', { id: 'cm' + key, rows: '3', maxlength: '500', placeholder: '예) 아직 입고되지 않아 증정이 어렵습니다. 입고되면 다시 안내드리겠습니다.', 'aria-label': '관리부 코멘트' });
+    ta.value = BRD.cmText[key] != null ? BRD.cmText[key] : (x.admin_comment || '');
+    ta.addEventListener('input', function () { BRD.cmText[key] = ta.value; });
+    var quick = h('div', { class: 'bd-cmq' }, (CM_QUICK[tbl] || []).map(function (t) { return h('button', { type: 'button', class: 'bd-b', text: t.replace(/\.$/, ''), onclick: function () { ta.value = t; BRD.cmText[key] = t; ta.focus(); } }); }));
+    var last = ''; try { last = localStorage.getItem('dept.handler') || ''; } catch (e) { last = ''; }
+    var who = staffSelect(x.comment_by || last, '작성자', '작성자 선택');
+    wrap.appendChild(h('div', { class: 'bd-cm1', text: '💬 관리부 코멘트 작성' }));
+    wrap.appendChild(quick);
+    wrap.appendChild(ta);
+    wrap.appendChild(h('div', { class: 'bd-cm3' }, who,
+      h('button', { type: 'button', class: 'bd-b ok', text: '코멘트 등록', onclick: function () {
+        var t = ta.value.trim(); if (!t) { toast('코멘트 내용을 입력해 주세요.'); ta.focus(); return; }
+        if (!who.value) { toast('작성자를 선택해 주세요.'); who.focus(); return; }
+        try { localStorage.setItem('dept.handler', who.value); } catch (e) { /* 무시 */ }
+        BRD.cm[key] = false; BRD.cmText[key] = t; ta.value = '';
+        bUpdate(tbl, x, { admin_comment: t, comment_by: who.value, comment_at: new Date().toISOString() }, '코멘트를 남겼습니다.');
+      } }),
+      h('button', { type: 'button', class: 'bd-b', text: '취소', onclick: function () { BRD.cm[key] = false; delete BRD.cmText[key]; renderBoardModal(true); } })));
+    return wrap;
   }
   function giftBody(x) {
     var scrubbed = x.done && !x.addr && !x.tel && !x.rcv_name, shown = !!BRD.open['g' + x.id + 'a'];
@@ -1759,6 +1807,7 @@ body[data-screen="dept"] #dept { display: block; }
     if (x.memo) meta.appendChild(h('div', { class: 'bd-memo', text: '📝 ' + x.memo }));
     meta.appendChild(h('div', null, '신청 ', h('b', { text: x.requester || '-' }), ' · ' + tsFmt(x.created_at) + (x.done ? '  |  처리 ' : ''), x.done ? h('b', { text: x.handler || '-' }) : null, x.done ? ' · ' + tsFmt(x.done_at) : ''));
     b.appendChild(meta);
+    b.appendChild(commentBox('gift_requests', x));
     var act = h('div', { class: 'bd-act' });
     if (x.done) act.appendChild(h('button', { type: 'button', class: 'bd-b', text: '처리 취소', onclick: function () { bUpdate('gift_requests', x, { done: false, done_at: null }, '처리를 취소했습니다.'); } }));
     else {
@@ -1783,6 +1832,7 @@ body[data-screen="dept"] #dept { display: block; }
     if (x.etc) meta.appendChild(h('div', { text: '💬 ' + x.etc }));
     meta.appendChild(h('div', null, '요청 ', h('b', { text: x.requester || '-' }), ' · ' + tsFmt(x.created_at) + (x.done ? '  |  답변 ' : ''), x.done && x.handler ? h('b', { text: x.handler }) : null, x.done ? (x.handler ? ' · ' : '') + tsFmt(x.done_at) : ''));
     b.appendChild(meta);
+    b.appendChild(commentBox('stamp_requests', x));
     var act = h('div', { class: 'bd-act' });
     if (x.done) {
       b.appendChild(h('div', { class: 'bd-answer' }, h('div', { class: 'bd-a1', text: '📬 답변' }), h('div', { class: 'bd-a2' }, '잔여 인지 ', h('b', { text: x.remain != null ? Number(x.remain).toLocaleString() + '장' : '-' }), ' 남았습니다.'), x.answer ? h('div', { class: 'bd-a3', text: x.answer }) : null));
